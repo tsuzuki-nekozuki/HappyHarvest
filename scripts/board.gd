@@ -53,13 +53,38 @@ func get_fruit(x: int, y: int) -> int:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
-		if event.keycode == KEY_RIGHT:
-			cursor_position.x += 1
-		elif event.keycode == KEY_LEFT:
-			cursor_position.x -= 1
-		elif event.keycode == KEY_UP:
-			cursor_position.y += 1
-		elif event.keycode == KEY_DOWN:
-			cursor_position.y -= 1
+		var moved := false
 
-		print(cursor_position)
+		if event.keycode == KEY_Q:
+			cursor_position.x -= 1
+			cursor_position.y += 1
+			moved = true
+		elif event.keycode == KEY_W:
+			cursor_position.y += 1
+			moved = true
+		elif event.keycode == KEY_E:
+			cursor_position.x += 1
+			cursor_position.y += 1
+			moved = true
+		elif event.keycode == KEY_A:
+			cursor_position.x -= 1
+			moved = true
+		elif event.keycode == KEY_D:
+			cursor_position.x += 1
+			moved = true
+		elif event.keycode == KEY_Z:
+			cursor_position.x -= 1
+			cursor_position.y -= 1
+			moved = true
+		elif event.keycode == KEY_X:
+			cursor_position.y -= 1
+			moved = true
+		elif event.keycode == KEY_C:
+			cursor_position.x += 1
+			cursor_position.y -= 1
+			moved = true
+
+		if moved:
+			cursor_position.x = wrapi(cursor_position.x, 0, COLUMNS)
+			cursor_position.y = wrapi(cursor_position.y, 0, ROWS)
+			print(cursor_position)
