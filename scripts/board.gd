@@ -11,6 +11,15 @@ const CELL_SIZE := 72
 # Top left position on the board
 const BOARD_ORIGIN := Vector2(72, 120)
 
+const FRUIT_COLORS := [
+	Color("#E74C3C"), # Apple
+	Color("#F39C12"), # Orange
+	Color("#8E44AD"), # Grape
+	Color("#EC407A"), # Strawberry
+	Color("#27AE60"), # Watermelon
+	Color("#A8C94A")  # Pear
+]
+
 # Fruit types
 # 0: Apple
 # 1: Orange
@@ -87,4 +96,57 @@ func _unhandled_input(event: InputEvent) -> void:
 		if moved:
 			cursor_position.x = wrapi(cursor_position.x, 0, COLUMNS)
 			cursor_position.y = wrapi(cursor_position.y, 0, ROWS)
+			queue_redraw()
 			print(cursor_position)
+
+
+# Board
+func _draw() -> void:
+	for x in range(COLUMNS):
+		for y in range(ROWS):
+
+			# Start from bottom left
+			var screen_x = BOARD_ORIGIN.x + x * CELL_SIZE
+			var screen_y = BOARD_ORIGIN.y + (ROWS - 1 - y) * CELL_SIZE
+
+			var position = Vector2(screen_x, screen_y)
+
+			# Fill background
+			draw_rect(
+				Rect2(position, Vector2(CELL_SIZE, CELL_SIZE)),
+				Color("#31543D")
+			)
+
+			# Draw boundaries
+			draw_rect(
+				Rect2(position, Vector2(CELL_SIZE, CELL_SIZE)),
+				Color("#73916E"),
+				false,
+				2.0
+			)
+
+			# Get ball color
+			var fruit_type = board[x][y]
+			var fruit_color = FRUIT_COLORS[fruit_type]
+
+			# Draw balls
+			var center = position + Vector2(
+				CELL_SIZE / 2.0,
+				CELL_SIZE / 2.0
+			)
+			draw_circle(
+				center,
+				CELL_SIZE * 0.32,
+				fruit_color
+			)
+			
+	# Draw the cursor
+	var cursor_screen_x = BOARD_ORIGIN.x + cursor_position.x * CELL_SIZE
+	var cursor_screen_y = BOARD_ORIGIN.y + (ROWS - 1 - cursor_position.y) * CELL_SIZE
+
+	var cursor_rect = Rect2(
+		Vector2(cursor_screen_x, cursor_screen_y),
+		Vector2(CELL_SIZE, CELL_SIZE)
+	)
+
+	draw_rect(cursor_rect, Color.YELLOW, false, 4.0)
