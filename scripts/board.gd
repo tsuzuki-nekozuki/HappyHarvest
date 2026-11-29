@@ -28,6 +28,7 @@ const FRUIT_COLORS := [
 # 4: Watermelon
 # 5: Pear
 const FRUIT_TYPES := 6
+const EMPTY := -1
 
 # Board data
 # board[x][y] 
@@ -61,6 +62,14 @@ func get_fruit(x: int, y: int) -> int:
 	return board[x][y]
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.keycode == KEY_SPACE:
+		var fruit_type = get_fruit(cursor_position.x, cursor_position.y)
+
+		if fruit_type != EMPTY:
+			board[cursor_position.x][cursor_position.y] = EMPTY
+			queue_redraw()
+			print("Cleared fruit: ", fruit_type)
+
 	if event is InputEventKey and event.pressed:
 		var moved := false
 
@@ -96,9 +105,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if moved:
 			cursor_position.x = wrapi(cursor_position.x, 0, COLUMNS)
 			cursor_position.y = wrapi(cursor_position.y, 0, ROWS)
+			
 			queue_redraw()
-			print(cursor_position)
+		
+			var fruit_type = get_fruit(cursor_position.x, cursor_position.y)
 
+			print("Cursor: ", cursor_position, " Fruit: ", fruit_type)
 
 # Board
 func _draw() -> void:
@@ -127,6 +139,8 @@ func _draw() -> void:
 
 			# Get ball color
 			var fruit_type = board[x][y]
+			if fruit_type == EMPTY:
+				continue
 			var fruit_color = FRUIT_COLORS[fruit_type]
 
 			# Draw balls
