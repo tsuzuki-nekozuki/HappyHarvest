@@ -37,6 +37,18 @@ var board: Array = []
 # Cursor position
 var cursor_position := Vector2i(0, 0)
 
+# Neighboring cells
+const DIRECTIONS := [
+	Vector2i(-1, 1),   # Upper-left
+	Vector2i(0, 1),    # Up
+	Vector2i(1, 1),    # Upper-right
+	Vector2i(-1, 0),   # Left
+	Vector2i(1, 0),    # Right
+	Vector2i(-1, -1),  # Lower-left
+	Vector2i(0, -1),   # Down
+	Vector2i(1, -1)    # Lower-right
+]
+
 func _ready() -> void:
 	randomize()
 	initialize_board()
@@ -56,19 +68,76 @@ func initialize_board() -> void:
 
 		board.append(column)
 
-
 # Get board data
 func get_fruit(x: int, y: int) -> int:
 	return board[x][y]
 
+# Print neighboring fruits
+func print_neighbors(position: Vector2i) -> void:
+	for direction in DIRECTIONS:
+		var neighbor = position + direction
+
+		if neighbor.x < 0 or neighbor.x >= COLUMNS:
+			continue
+
+		if neighbor.y < 0 or neighbor.y >= ROWS:
+			continue
+
+		var fruit_type = get_fruit(neighbor.x, neighbor.y)
+		print(neighbor, ": ", fruit_type)
+
+# Detect connection and clear
+func clear_connected(position: Vector2i, target_type: int) -> void:
+	# Check board boundaries
+	if position.x < 0 or position.x >= COLUMNS:
+		return
+
+	if position.y < 0 or position.y >= ROWS:
+		return
+
+	# Check fruit type
+	if get_fruit(position.x, position.y) != target_type:
+		return
+
+	# Clear the current cell
+	board[position.x][position.y] = EMPTY
+
+	# Recursively check all 8 directions
+	for direction in DIRECTIONS:
+		var neighbor = position + direction
+		clear_connected(neighbor, target_type)
+
+func compact_column(x: int) -> void:
+	var write_y := 0
+
+	for y in range(ROWS):
+		var fruit_type = board[x][y]
+
+		if fruit_type == EMPTY:
+			continue
+
+		board[x][write_y] = fruit_type
+		write_y += 1
+
+	for y in range(write_y, ROWS):
+		board[x][y] = EMPTY
+
+func compact_board() -> void:
+	for x in range(COLUMNS):
+		compact_column(x)
+
 func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed):
+		return
+
 	if event.keycode == KEY_SPACE:
 		var fruit_type = get_fruit(cursor_position.x, cursor_position.y)
 
 		if fruit_type != EMPTY:
-			board[cursor_position.x][cursor_position.y] = EMPTY
+			clear_connected(cursor_position, fruit_type)
+			compact_board()
 			queue_redraw()
-			print("Cleared fruit: ", fruit_type)
+			print("Cleared fruit type: ", fruit_type)
 
 	if event is InputEventKey and event.pressed:
 		var moved := false
