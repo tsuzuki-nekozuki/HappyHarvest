@@ -126,6 +126,23 @@ func compact_board() -> void:
 	for x in range(COLUMNS):
 		compact_column(x)
 
+func lineup() -> bool:
+	# Check whether the top row contains any fruit.
+	for x in range(COLUMNS):
+		if board[x][ROWS - 1] != EMPTY:
+			return false
+
+	# Shift all rows upward by one.
+	for y in range(ROWS - 1, 0, -1):
+		for x in range(COLUMNS):
+			board[x][y] = board[x][y - 1]
+
+	# Generate a new row at the bottom.
+	for x in range(COLUMNS):
+		board[x][0] = randi_range(0, FRUIT_TYPES - 1)
+
+	return true
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed):
 		return
@@ -136,8 +153,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if fruit_type != EMPTY:
 			clear_connected(cursor_position, fruit_type)
 			compact_board()
-			queue_redraw()
 			print("Cleared fruit type: ", fruit_type)
+			if lineup():
+				print("line up")
+			queue_redraw()
 
 	if event is InputEventKey and event.pressed:
 		var moved := false
