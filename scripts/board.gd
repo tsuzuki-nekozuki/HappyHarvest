@@ -145,6 +145,32 @@ func clear_connected(position: Vector2i, target_type: int) -> int:
 
 	return cleared_count
 
+func clear_selected_fruit() -> void:
+	var fruit_type := get_fruit(cursor_position.x, cursor_position.y)
+
+	if fruit_type == EMPTY:
+		return
+
+	var cleared_count := clear_connected(cursor_position, fruit_type)
+
+	compact_board()
+
+	add_score(cleared_count)
+
+	var stock_increment := get_stock_increment(cleared_count)
+	stock += stock_increment
+
+	while stock >= 6:
+		stock -= 6
+		if not lineup():
+			is_game_over = true
+			update_high_score()
+			game_over.emit()
+			break
+
+	stock_changed.emit(stock)
+	queue_redraw()
+
 func get_stock_increment(cleared_count: int) -> int:
 	if cleared_count <= 0:
 		return 0
@@ -224,6 +250,24 @@ func reset_high_score() -> void:
 
 	print("High Score Reset")
 
+func get_cell_from_mouse(mouse_position: Vector2) -> Vector2i:
+	var local_position := mouse_position - BOARD_ORIGIN
+
+	var x := floori(local_position.x / CELL_SIZE)
+	var screen_y := floori(local_position.y / CELL_SIZE)
+
+	var y := ROWS - 1 - screen_y
+
+	return Vector2i(x, y)
+
+func is_valid_cell(position: Vector2i) -> bool:
+	return (
+		position.x >= 0
+		and position.x < COLUMNS
+		and position.y >= 0
+		and position.y < ROWS
+	)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if is_game_over:
 		return
@@ -232,32 +276,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event.keycode == KEY_SPACE:
-		var fruit_type = get_fruit(cursor_position.x, cursor_position.y)
-
-		if fruit_type != EMPTY:
-			print("Cleared fruit type: ", fruit_type)
-			var cleared_count := clear_connected(cursor_position, fruit_type)
-			print("Cleared count: ", cleared_count)
-			compact_board()
-			var stock_increment := get_stock_increment(cleared_count)
-			print("Stock increament: ", stock_increment)
-			stock += stock_increment
-			print("Stock: ", stock)
-			while stock >= 6:
-				stock -= 6
-				if not lineup():
-					is_game_over = true
-					update_high_score()
-					game_over.emit()
-					print("GameOver")
-					break
-				else:
-					print("line up")
-			print("Remaining stock: ", stock)
-			stock_changed.emit(stock)
-			add_score(cleared_count)
-			print("Score: ", score)
-			queue_redraw()
+		clear_selected_fruit()
 
 	if event is InputEventKey and event.pressed:
 		var moved := false
@@ -300,6 +319,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			var fruit_type = get_fruit(cursor_position.x, cursor_position.y)
 
 			print("Cursor: ", cursor_position, " Fruit: ", fruit_type)
+
+func _input(event: InputEvent) -> void:
+	if is_game_over:
+		return
+
+	if event is InputEventMouseMotion:
+		var cell := get_cell_from_mouse(get_global_mouse_position())
+
+		if is_valid_cell(cell):
+			cursor_position = cell
+			queue_redraw()
+
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			var cell := get_cell_from_mouse(get_global_mouse_position())
+
+			if is_valid_cell(cell):
+				cursor_position = cell
+				clear_selected_fruit()
+				queue_redraw()
 
 # Board
 func _draw() -> void:
