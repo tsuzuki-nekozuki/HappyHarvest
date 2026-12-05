@@ -94,8 +94,11 @@ func initialize_board() -> void:
 		var column: Array = []
 
 		for y in range(ROWS):
-			var fruit_type = randi_range(0, FRUIT_TYPES - 1)
-			column.append(fruit_type)
+			if y < 4:
+				var fruit_type = randi_range(0, FRUIT_TYPES - 1)
+				column.append(fruit_type)
+			else:
+				column.append(EMPTY)
 
 		board.append(column)
 
