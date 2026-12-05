@@ -49,6 +49,13 @@ const DIRECTIONS := [
 	Vector2i(1, -1)    # Lower-right
 ]
 
+# Stock and score
+var stock := 0
+var score := 0
+
+# Game status
+var is_game_over := false
+
 func _ready() -> void:
 	randomize()
 	initialize_board()
@@ -86,26 +93,39 @@ func print_neighbors(position: Vector2i) -> void:
 		var fruit_type = get_fruit(neighbor.x, neighbor.y)
 		print(neighbor, ": ", fruit_type)
 
-# Detect connection and clear
-func clear_connected(position: Vector2i, target_type: int) -> void:
+# Detect and count connection, then clear 
+func clear_connected(position: Vector2i, target_type: int) -> int:
 	# Check board boundaries
 	if position.x < 0 or position.x >= COLUMNS:
-		return
+		return 0
 
 	if position.y < 0 or position.y >= ROWS:
-		return
+		return 0
 
 	# Check fruit type
 	if get_fruit(position.x, position.y) != target_type:
-		return
+		return 0
 
 	# Clear the current cell
 	board[position.x][position.y] = EMPTY
+	# Counter
+	var cleared_count := 1
 
 	# Recursively check all 8 directions
 	for direction in DIRECTIONS:
 		var neighbor = position + direction
-		clear_connected(neighbor, target_type)
+		cleared_count += clear_connected(neighbor, target_type)
+
+	return cleared_count
+
+func get_stock_increment(cleared_count: int) -> int:
+	if cleared_count <= 0:
+		return 0
+
+	return floori(float(2 * cleared_count) / 3.0) + 1
+
+func add_score(cleared_count: int) -> void:
+	score += cleared_count * cleared_count
 
 func compact_column(x: int) -> void:
 	var write_y := 0
@@ -144,6 +164,9 @@ func lineup() -> bool:
 	return true
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_game_over:
+		return
+	
 	if not (event is InputEventKey and event.pressed):
 		return
 
@@ -151,11 +174,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		var fruit_type = get_fruit(cursor_position.x, cursor_position.y)
 
 		if fruit_type != EMPTY:
-			clear_connected(cursor_position, fruit_type)
-			compact_board()
 			print("Cleared fruit type: ", fruit_type)
-			if lineup():
-				print("line up")
+			var cleared_count := clear_connected(cursor_position, fruit_type)
+			print("Cleared count: ", cleared_count)
+			compact_board()
+			var stock_increment := get_stock_increment(cleared_count)
+			print("Stock increament: ", stock_increment)
+			stock += stock_increment
+			print("Stock: ", stock)
+			while stock >= 6:
+				stock -= 6
+				if not lineup():
+					is_game_over = true
+					print("GameOver")
+					break
+				else:
+					print("line up")
+			print("Remaining stock: ", stock)
+			add_score(cleared_count)
+			print("Score: ", score)
 			queue_redraw()
 
 	if event is InputEventKey and event.pressed:
