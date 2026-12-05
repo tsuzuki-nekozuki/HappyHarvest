@@ -56,11 +56,16 @@ var score := 0
 # Game status
 var is_game_over := false
 
+# High score
+const SAVE_PATH := "user://highscore.cfg"
+var high_score := 0
+
 func _ready() -> void:
+	load_high_score()
+	print("High score: ", high_score)
 	randomize()
 	initialize_board()
 	queue_redraw()
-
 
 # Initialize board
 func initialize_board() -> void:
@@ -163,6 +168,38 @@ func lineup() -> bool:
 
 	return true
 
+func load_high_score() -> void:
+	var config := ConfigFile.new()
+	var error := config.load(SAVE_PATH)
+
+	if error == OK:
+		high_score = config.get_value("game", "high_score", 0)
+	else:
+		high_score = 0
+
+func save_high_score() -> void:
+	var config := ConfigFile.new()
+	config.set_value("game", "high_score", high_score)
+
+	var error := config.save(SAVE_PATH)
+	if error != OK:
+		print("Failed to save high score: ", error)
+
+func update_high_score() -> void:
+	if score > high_score:
+		high_score = score
+		save_high_score()
+		print("New High Score: ", high_score)
+
+func reset_high_score() -> void:
+	high_score = 0
+
+	var config := ConfigFile.new()
+	config.set_value("game", "high_score", high_score)
+	config.save(SAVE_PATH)
+
+	print("High Score Reset")
+
 func _unhandled_input(event: InputEvent) -> void:
 	if is_game_over:
 		return
@@ -186,6 +223,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				stock -= 6
 				if not lineup():
 					is_game_over = true
+					update_high_score()
 					print("GameOver")
 					break
 				else:
