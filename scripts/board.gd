@@ -1,5 +1,7 @@
-
 extends Node2D
+
+signal score_changed(score: int, high_score: int)
+signal stock_changed(stock: int)
 
 # Board size
 const COLUMNS := 8
@@ -131,6 +133,7 @@ func get_stock_increment(cleared_count: int) -> int:
 
 func add_score(cleared_count: int) -> void:
 	score += cleared_count * cleared_count
+	score_changed.emit(score, high_score)
 
 func compact_column(x: int) -> void:
 	var write_y := 0
@@ -189,6 +192,7 @@ func update_high_score() -> void:
 	if score > high_score:
 		high_score = score
 		save_high_score()
+		score_changed.emit(score, high_score)
 		print("New High Score: ", high_score)
 
 func reset_high_score() -> void:
@@ -229,6 +233,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					print("line up")
 			print("Remaining stock: ", stock)
+			stock_changed.emit(stock)
 			add_score(cleared_count)
 			print("Score: ", score)
 			queue_redraw()
