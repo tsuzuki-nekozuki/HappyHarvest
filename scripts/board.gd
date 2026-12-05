@@ -36,6 +36,7 @@ const EMPTY := -1
 # Board data
 # board[x][y] 
 var board: Array = []
+var next_lineup_row: Array = []
 
 # Cursor position
 var cursor_position := Vector2i(0, 0)
@@ -101,6 +102,15 @@ func initialize_board() -> void:
 				column.append(EMPTY)
 
 		board.append(column)
+
+	generate_next_lineup()
+
+# Generate next line
+func generate_next_lineup() -> void:
+	next_lineup_row.clear()
+
+	for x in range(COLUMNS):
+		next_lineup_row.append(randi_range(0, FRUIT_TYPES - 1))
 
 # Get board data
 func get_fruit(x: int, y: int) -> int:
