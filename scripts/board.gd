@@ -2,6 +2,7 @@ extends Node2D
 
 signal score_changed(score: int, high_score: int)
 signal stock_changed(stock: int)
+signal game_over
 
 # Board size
 const COLUMNS := 8
@@ -67,6 +68,22 @@ func _ready() -> void:
 	print("High score: ", high_score)
 	randomize()
 	initialize_board()
+	queue_redraw()
+
+func restart_game() -> void:
+	# Reset game state.
+	score = 0
+	stock = 0
+	cursor_position = Vector2i(0, 0)
+	is_game_over = false
+
+	# Generate a new board.
+	initialize_board()
+
+	# Notify UI.
+	score_changed.emit(score, high_score)
+	stock_changed.emit(stock)
+
 	queue_redraw()
 
 # Initialize board
@@ -228,6 +245,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if not lineup():
 					is_game_over = true
 					update_high_score()
+					game_over.emit()
 					print("GameOver")
 					break
 				else:
