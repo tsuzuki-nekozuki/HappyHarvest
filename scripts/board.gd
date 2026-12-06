@@ -229,15 +229,22 @@ func lineup() -> bool:
 		if board[x][ROWS - 1] != EMPTY:
 			return false
 
+	prepare_lineup_animations()
+
 	# Shift all rows upward by one.
 	for y in range(ROWS - 1, 0, -1):
 		for x in range(COLUMNS):
 			board[x][y] = board[x][y - 1]
 
-	# Generate a new row at the bottom.
+	# Use the prepared next row.
 	for x in range(COLUMNS):
-		board[x][0] = randi_range(0, FRUIT_TYPES - 1)
+		board[x][0] = next_lineup_row[x]
 
+	# Prepare the following row.
+	generate_next_lineup()
+	print("Next lineup row: ", next_lineup_row)
+
+	start_fall_animation()
 	return true
 
 func load_high_score() -> void:
@@ -496,3 +503,49 @@ func _on_fall_animation_finished() -> void:
 	fall_progress = 0.0
 	is_animating = false
 	queue_redraw()
+
+func prepare_lineup_animations() -> void:
+	fall_animations.clear()
+
+	for x in range(COLUMNS):
+		for y in range(ROWS):
+			var fruit_type = board[x][y]
+			
+			if fruit_type == EMPTY:
+				continue
+
+			# Calculate the destination position.
+			var to_position = Vector2(
+				BOARD_ORIGIN.x + x * CELL_SIZE + CELL_SIZE / 2.0,
+				BOARD_ORIGIN.y + (ROWS - 1 - (y + 1)) * CELL_SIZE + CELL_SIZE / 2.0
+			)
+
+			# Calculate the starting position.
+			var from_position = Vector2(
+				to_position.x,
+				to_position.y + CELL_SIZE
+			)
+
+			if y == ROWS - 1:
+				continue
+
+			fall_animations.append({
+				"type": fruit_type,
+				"from": from_position,
+				"to": to_position
+			})
+
+	# Add the new bottom row.
+	for x in range(COLUMNS):
+		var to_position = Vector2(
+			BOARD_ORIGIN.x + x * CELL_SIZE + CELL_SIZE / 2.0,
+			BOARD_ORIGIN.y + (ROWS - 1) * CELL_SIZE + CELL_SIZE / 2.0
+		)
+
+		var from_position = to_position + Vector2(0, CELL_SIZE)
+
+		fall_animations.append({
+			"type": next_lineup_row[x],
+			"from": from_position,
+			"to": to_position
+		})
