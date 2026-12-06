@@ -64,6 +64,11 @@ var is_game_over := false
 const SAVE_PATH := "user://highscore.cfg"
 var high_score := 0
 
+# Animation
+var fall_animations: Array[Dictionary] = []
+var fall_progress := 0.0
+var is_animating := false
+
 func _ready() -> void:
 	load_high_score()
 	print("High score: ", high_score)
@@ -156,6 +161,9 @@ func clear_connected(position: Vector2i, target_type: int) -> int:
 	return cleared_count
 
 func clear_selected_fruit() -> void:
+	if is_animating:
+		return
+
 	var fruit_type := get_fruit(cursor_position.x, cursor_position.y)
 
 	if fruit_type == EMPTY:
@@ -163,7 +171,12 @@ func clear_selected_fruit() -> void:
 
 	var cleared_count := clear_connected(cursor_position, fruit_type)
 
+	prepare_fall_animations()
 	compact_board()
+	if fall_animations.is_empty():
+		fall_animations.clear()
+	else:
+		start_fall_animation()
 
 	add_score(cleared_count)
 
@@ -352,9 +365,9 @@ func _input(event: InputEvent) -> void:
 
 # Board
 func _draw() -> void:
+	# Draw cell backgrounds and boundaries.
 	for x in range(COLUMNS):
 		for y in range(ROWS):
-
 			# Start from bottom left
 			var screen_x = BOARD_ORIGIN.x + x * CELL_SIZE
 			var screen_y = BOARD_ORIGIN.y + (ROWS - 1 - y) * CELL_SIZE
@@ -375,24 +388,41 @@ func _draw() -> void:
 				2.0
 			)
 
-			# Get ball color
-			var fruit_type = board[x][y]
-			if fruit_type == EMPTY:
-				continue
-			var fruit_color = FRUIT_COLORS[fruit_type]
+	# Draw fruits.
+	if fall_animations.is_empty():
+		# Normal drawing.
+		for x in range(COLUMNS):
+			for y in range(ROWS):
+				var fruit_type = board[x][y]
 
-			# Draw balls
-			var center = position + Vector2(
-				CELL_SIZE / 2.0,
-				CELL_SIZE / 2.0
+				if fruit_type == EMPTY:
+					continue
+
+				var center = Vector2(
+					BOARD_ORIGIN.x + x * CELL_SIZE + CELL_SIZE / 2.0,
+					BOARD_ORIGIN.y + (ROWS - 1 - y) * CELL_SIZE + CELL_SIZE / 2.0
+				)
+
+				draw_circle(
+					center,
+					CELL_SIZE * 0.32,
+					FRUIT_COLORS[fruit_type]
+				)
+	else:
+		# Animated drawing.
+		for animation in fall_animations:
+			var center: Vector2 = animation["from"].lerp(
+				animation["to"],
+				fall_progress
 			)
+
 			draw_circle(
 				center,
 				CELL_SIZE * 0.32,
-				fruit_color
+				FRUIT_COLORS[animation["type"]]
 			)
-			
-	# Draw the cursor
+
+	# Draw the cursor.
 	var cursor_screen_x = BOARD_ORIGIN.x + cursor_position.x * CELL_SIZE
 	var cursor_screen_y = BOARD_ORIGIN.y + (ROWS - 1 - cursor_position.y) * CELL_SIZE
 
@@ -402,3 +432,67 @@ func _draw() -> void:
 	)
 
 	draw_rect(cursor_rect, Color.YELLOW, false, 4.0)
+
+func prepare_fall_animations() -> void:
+	fall_animations.clear()
+
+	var has_movement := false
+
+	for x in range(COLUMNS):
+		var write_y := 0
+
+		for y in range(ROWS):
+			var fruit_type = board[x][y]
+
+			if fruit_type == EMPTY:
+				continue
+
+			# Calculate the starting and destination positions.
+			var from_position = Vector2(
+				BOARD_ORIGIN.x + x * CELL_SIZE + CELL_SIZE / 2.0,
+				BOARD_ORIGIN.y + (ROWS - 1 - y) * CELL_SIZE + CELL_SIZE / 2.0
+			)
+
+			var to_position = Vector2(
+				BOARD_ORIGIN.x + x * CELL_SIZE + CELL_SIZE / 2.0,
+				BOARD_ORIGIN.y + (ROWS - 1 - write_y) * CELL_SIZE + CELL_SIZE / 2.0
+			)
+
+			fall_animations.append({
+				"type": fruit_type,
+				"from": from_position,
+				"to": to_position
+			})
+
+			if y != write_y:
+				has_movement = true
+
+			write_y += 1
+
+	# No animation is needed if no fruit moves.
+	if not has_movement:
+		fall_animations.clear()
+
+func start_fall_animation() -> void:
+	is_animating = true
+	fall_progress = 0.0
+
+	var tween = create_tween()
+	tween.tween_method(
+		set_fall_progress,
+		0.0,
+		1.0,
+		0.3
+	)
+
+	tween.finished.connect(_on_fall_animation_finished)
+
+func set_fall_progress(progress: float) -> void:
+	fall_progress = progress
+	queue_redraw()
+
+func _on_fall_animation_finished() -> void:
+	fall_animations.clear()
+	fall_progress = 0.0
+	is_animating = false
+	queue_redraw()
