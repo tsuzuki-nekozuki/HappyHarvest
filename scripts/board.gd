@@ -1,5 +1,8 @@
 extends Node2D
 
+@onready var renderer: BoardRenderer = $Renderer
+@onready var animation: BoardAnimation = $Animation
+
 signal score_changed(score: int, high_score: int)
 signal stock_changed(stock: int)
 signal game_over
@@ -34,24 +37,12 @@ const FRUIT_TYPES := 6
 const EMPTY := -1
 
 # Board data
-# board[x][y] 
+ #board[x][y]
 var board: Array = []
 var next_lineup_row: Array = []
 
 # Cursor position
 var cursor_position := Vector2i(0, 0)
-
-# Neighboring cells
-const DIRECTIONS := [
-	Vector2i(-1, 1),   # Upper-left
-	Vector2i(0, 1),    # Up
-	Vector2i(1, 1),    # Upper-right
-	Vector2i(-1, 0),   # Left
-	Vector2i(1, 0),    # Right
-	Vector2i(-1, -1),  # Lower-left
-	Vector2i(0, -1),   # Down
-	Vector2i(1, -1)    # Lower-right
-]
 
 # Stock and score
 var stock := 0
@@ -60,13 +51,15 @@ var score := 0
 # Game status
 var is_game_over := false
 
+# Board objects
+var rules := BoardRules.new()
+
 # High score
 const SAVE_PATH := "user://highscore.cfg"
 var high_score := 0
 
 # Animation
 var fall_animations: Array[Dictionary] = []
-var fall_progress := 0.0
 var is_animating := false
 
 func _ready() -> void:
@@ -74,7 +67,25 @@ func _ready() -> void:
 	print("High score: ", high_score)
 	randomize()
 	initialize_board()
-	queue_redraw()
+	renderer.update_board(
+			board,
+			cursor_position,
+			[]
+		)
+	animation.frame_updated.connect(_on_animation_frame_updated)
+	animation.animation_finished.connect(_on_animation_finished)
+
+func _on_animation_frame_updated(
+	animated_fruits: Array[Dictionary]
+) -> void:
+	renderer.update_board(
+		board,
+		cursor_position,
+		animated_fruits
+	)
+
+func _on_animation_finished() -> void:
+	is_animating = false
 
 func restart_game() -> void:
 	# Reset game state.
@@ -90,7 +101,11 @@ func restart_game() -> void:
 	score_changed.emit(score, high_score)
 	stock_changed.emit(stock)
 
-	queue_redraw()
+	renderer.update_board(
+			board,
+			cursor_position,
+			[]
+		)
 
 # Initialize board
 func initialize_board() -> void:
@@ -108,57 +123,11 @@ func initialize_board() -> void:
 
 		board.append(column)
 
-	generate_next_lineup()
-
-# Generate next line
-func generate_next_lineup() -> void:
-	next_lineup_row.clear()
-
-	for x in range(COLUMNS):
-		next_lineup_row.append(randi_range(0, FRUIT_TYPES - 1))
+	rules.generate_next_lineup(next_lineup_row)
 
 # Get board data
 func get_fruit(x: int, y: int) -> int:
 	return board[x][y]
-
-# Print neighboring fruits
-func print_neighbors(position: Vector2i) -> void:
-	for direction in DIRECTIONS:
-		var neighbor = position + direction
-
-		if neighbor.x < 0 or neighbor.x >= COLUMNS:
-			continue
-
-		if neighbor.y < 0 or neighbor.y >= ROWS:
-			continue
-
-		var fruit_type = get_fruit(neighbor.x, neighbor.y)
-		print(neighbor, ": ", fruit_type)
-
-# Detect and count connection, then clear 
-func clear_connected(position: Vector2i, target_type: int) -> int:
-	# Check board boundaries
-	if position.x < 0 or position.x >= COLUMNS:
-		return 0
-
-	if position.y < 0 or position.y >= ROWS:
-		return 0
-
-	# Check fruit type
-	if get_fruit(position.x, position.y) != target_type:
-		return 0
-
-	# Clear the current cell
-	board[position.x][position.y] = EMPTY
-	# Counter
-	var cleared_count := 1
-
-	# Recursively check all 8 directions
-	for direction in DIRECTIONS:
-		var neighbor = position + direction
-		cleared_count += clear_connected(neighbor, target_type)
-
-	return cleared_count
 
 func clear_selected_fruit() -> void:
 	if is_animating:
@@ -169,18 +138,21 @@ func clear_selected_fruit() -> void:
 	if fruit_type == EMPTY:
 		return
 
-	var cleared_count := clear_connected(cursor_position, fruit_type)
+	var cleared_count := rules.clear_connected(
+			board,
+			cursor_position,
+			fruit_type
+		)
+	
+	var animations := prepare_fall_animations()
+	rules.compact_board(board)
 
-	prepare_fall_animations()
-	compact_board()
-	if fall_animations.is_empty():
-		fall_animations.clear()
-	else:
-		start_fall_animation()
+	is_animating = true
+	animation.move_fruits(animations)
 
 	add_score(cleared_count)
 
-	var stock_increment := get_stock_increment(cleared_count)
+	var stock_increment := rules.get_stock_increment(cleared_count)
 	stock += stock_increment
 
 	while stock >= 6:
@@ -192,59 +164,29 @@ func clear_selected_fruit() -> void:
 			break
 
 	stock_changed.emit(stock)
-	queue_redraw()
-
-func get_stock_increment(cleared_count: int) -> int:
-	if cleared_count <= 0:
-		return 0
-
-	return floori(float(2 * cleared_count) / 3.0) + 1
+	renderer.update_board(
+			board,
+			cursor_position,
+			[]
+		)
 
 func add_score(cleared_count: int) -> void:
 	score += cleared_count * cleared_count
 	score_changed.emit(score, high_score)
 
-func compact_column(x: int) -> void:
-	var write_y := 0
-
-	for y in range(ROWS):
-		var fruit_type = board[x][y]
-
-		if fruit_type == EMPTY:
-			continue
-
-		board[x][write_y] = fruit_type
-		write_y += 1
-
-	for y in range(write_y, ROWS):
-		board[x][y] = EMPTY
-
-func compact_board() -> void:
-	for x in range(COLUMNS):
-		compact_column(x)
-
 func lineup() -> bool:
-	# Check whether the top row contains any fruit.
-	for x in range(COLUMNS):
-		if board[x][ROWS - 1] != EMPTY:
-			return false
+	var animations = prepare_lineup_animations()
 
-	prepare_lineup_animations()
-
-	# Shift all rows upward by one.
-	for y in range(ROWS - 1, 0, -1):
-		for x in range(COLUMNS):
-			board[x][y] = board[x][y - 1]
-
-	# Use the prepared next row.
-	for x in range(COLUMNS):
-		board[x][0] = next_lineup_row[x]
+	# Return if the top row contains a fruit.
+	if not rules.lineup(board, next_lineup_row):
+		return false
 
 	# Prepare the following row.
-	generate_next_lineup()
-	print("Next lineup row: ", next_lineup_row)
+	rules.generate_next_lineup(next_lineup_row)
 
-	start_fall_animation()
+	is_animating = true
+	animation.move_fruits(animations)
+
 	return true
 
 func load_high_score() -> void:
@@ -344,8 +286,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			cursor_position.x = wrapi(cursor_position.x, 0, COLUMNS)
 			cursor_position.y = wrapi(cursor_position.y, 0, ROWS)
 			
-			queue_redraw()
-		
+			renderer.update_board(
+					board,
+					cursor_position,
+					[]
+				)		
 			var fruit_type = get_fruit(cursor_position.x, cursor_position.y)
 
 			print("Cursor: ", cursor_position, " Fruit: ", fruit_type)
@@ -359,7 +304,11 @@ func _input(event: InputEvent) -> void:
 
 		if is_valid_cell(cell):
 			cursor_position = cell
-			queue_redraw()
+			renderer.update_board(
+					board,
+					cursor_position,
+					[]
+				)
 
 	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -368,7 +317,11 @@ func _input(event: InputEvent) -> void:
 			if is_valid_cell(cell):
 				cursor_position = cell
 				clear_selected_fruit()
-				queue_redraw()
+				renderer.update_board(
+						board,
+						cursor_position,
+						[]
+					)
 
 # Board
 func _draw() -> void:
@@ -396,7 +349,8 @@ func _draw() -> void:
 			)
 
 	# Draw fruits.
-	if fall_animations.is_empty():
+	# if fall_animations.is_empty():
+	if 1:
 		# Normal drawing.
 		for x in range(COLUMNS):
 			for y in range(ROWS):
@@ -415,19 +369,19 @@ func _draw() -> void:
 					CELL_SIZE * 0.32,
 					FRUIT_COLORS[fruit_type]
 				)
-	else:
+	# else:
 		# Animated drawing.
-		for animation in fall_animations:
-			var center: Vector2 = animation["from"].lerp(
-				animation["to"],
-				fall_progress
-			)
+		# for animation in fall_animations:
+		# 	var center: Vector2 = animation["from"].lerp(
+		# 		animation["to"],
+		# 		fall_progress
+		# 	)
 
-			draw_circle(
-				center,
-				CELL_SIZE * 0.32,
-				FRUIT_COLORS[animation["type"]]
-			)
+		# 	draw_circle(
+		# 		center,
+		# 		CELL_SIZE * 0.32,
+		# 		FRUIT_COLORS[animation["type"]]
+		# 	)
 
 	# Draw the cursor.
 	var cursor_screen_x = BOARD_ORIGIN.x + cursor_position.x * CELL_SIZE
@@ -439,11 +393,9 @@ func _draw() -> void:
 	)
 
 	draw_rect(cursor_rect, Color.YELLOW, false, 4.0)
-
-func prepare_fall_animations() -> void:
-	fall_animations.clear()
-
-	var has_movement := false
+	
+func prepare_fall_animations() -> Array[Dictionary]:
+	var animations: Array[Dictionary] = []
 
 	for x in range(COLUMNS):
 		var write_y := 0
@@ -465,47 +417,18 @@ func prepare_fall_animations() -> void:
 				BOARD_ORIGIN.y + (ROWS - 1 - write_y) * CELL_SIZE + CELL_SIZE / 2.0
 			)
 
-			fall_animations.append({
+			animations.append({
 				"type": fruit_type,
 				"from": from_position,
 				"to": to_position
 			})
 
-			if y != write_y:
-				has_movement = true
+			write_y += 1			
 
-			write_y += 1
+	return animations
 
-	# No animation is needed if no fruit moves.
-	if not has_movement:
-		fall_animations.clear()
-
-func start_fall_animation() -> void:
-	is_animating = true
-	fall_progress = 0.0
-
-	var tween = create_tween()
-	tween.tween_method(
-		set_fall_progress,
-		0.0,
-		1.0,
-		0.3
-	)
-
-	tween.finished.connect(_on_fall_animation_finished)
-
-func set_fall_progress(progress: float) -> void:
-	fall_progress = progress
-	queue_redraw()
-
-func _on_fall_animation_finished() -> void:
-	fall_animations.clear()
-	fall_progress = 0.0
-	is_animating = false
-	queue_redraw()
-
-func prepare_lineup_animations() -> void:
-	fall_animations.clear()
+func prepare_lineup_animations() -> Array[Dictionary]:
+	var animations: Array[Dictionary] = []
 
 	for x in range(COLUMNS):
 		for y in range(ROWS):
@@ -529,7 +452,7 @@ func prepare_lineup_animations() -> void:
 			if y == ROWS - 1:
 				continue
 
-			fall_animations.append({
+			animations.append({
 				"type": fruit_type,
 				"from": from_position,
 				"to": to_position
@@ -544,8 +467,4 @@ func prepare_lineup_animations() -> void:
 
 		var from_position = to_position + Vector2(0, CELL_SIZE)
 
-		fall_animations.append({
-			"type": next_lineup_row[x],
-			"from": from_position,
-			"to": to_position
-		})
+	return animations
