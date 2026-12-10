@@ -59,7 +59,6 @@ const SAVE_PATH := "user://highscore.cfg"
 var high_score := 0
 
 # Animation
-var fall_animations: Array[Dictionary] = []
 var is_animating := false
 
 func _ready() -> void:
@@ -349,39 +348,23 @@ func _draw() -> void:
 			)
 
 	# Draw fruits.
-	# if fall_animations.is_empty():
-	if 1:
-		# Normal drawing.
-		for x in range(COLUMNS):
-			for y in range(ROWS):
-				var fruit_type = board[x][y]
+	for x in range(COLUMNS):
+		for y in range(ROWS):
+			var fruit_type = board[x][y]
 
-				if fruit_type == EMPTY:
-					continue
+			if fruit_type == EMPTY:
+				continue
 
-				var center = Vector2(
-					BOARD_ORIGIN.x + x * CELL_SIZE + CELL_SIZE / 2.0,
-					BOARD_ORIGIN.y + (ROWS - 1 - y) * CELL_SIZE + CELL_SIZE / 2.0
-				)
+			var center = Vector2(
+				BOARD_ORIGIN.x + x * CELL_SIZE + CELL_SIZE / 2.0,
+				BOARD_ORIGIN.y + (ROWS - 1 - y) * CELL_SIZE + CELL_SIZE / 2.0
+			)
 
-				draw_circle(
-					center,
-					CELL_SIZE * 0.32,
-					FRUIT_COLORS[fruit_type]
-				)
-	# else:
-		# Animated drawing.
-		# for animation in fall_animations:
-		# 	var center: Vector2 = animation["from"].lerp(
-		# 		animation["to"],
-		# 		fall_progress
-		# 	)
-
-		# 	draw_circle(
-		# 		center,
-		# 		CELL_SIZE * 0.32,
-		# 		FRUIT_COLORS[animation["type"]]
-		# 	)
+			draw_circle(
+				center,
+				CELL_SIZE * 0.32,
+				FRUIT_COLORS[fruit_type]
+			)
 
 	# Draw the cursor.
 	var cursor_screen_x = BOARD_ORIGIN.x + cursor_position.x * CELL_SIZE
