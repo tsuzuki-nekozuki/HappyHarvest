@@ -64,48 +64,34 @@ func draw_board_fruits() -> void:
 			if fruit_type == BoardRules.EMPTY:
 				continue
 
-			if 1:
-				var texture: Texture2D = settings.fruit_textures[fruit_type]
-				var position = Vector2(
-					settings.board_origin.x + x * settings.cell_size,
-					settings.board_origin.y + (BoardRules.ROWS - 1 - y) * settings.cell_size
-				)
-				var size = Vector2(settings.cell_size, settings.cell_size)
-				draw_texture_rect(
-					texture,
-					Rect2(position, size),
-					false
-				)
-			else:
-				var center = Vector2(
-					settings.board_origin.x + x * settings.cell_size + settings.cell_size / 2.0,
-					settings.board_origin.y + (BoardRules.ROWS - 1 - y) * settings.cell_size + settings.cell_size / 2.0
-				)
-				draw_circle(
-					center,
-					settings.cell_size * settings.fruit_radius_ratio,
-					settings.fruit_colors[fruit_type]
-				)
+			var center = Vector2(
+				settings.board_origin.x + x * settings.cell_size + settings.cell_size / 2.0,
+				settings.board_origin.y + (BoardRules.ROWS - 1 - y) * settings.cell_size + settings.cell_size / 2.0
+			)
+			draw_fruit(fruit_type, center)
 
 func draw_animated_fruits() -> void:
 	# Animated drawing.
 	for fruit in animated_fruits:
-		if 1:
-			var texture: Texture2D = settings.fruit_textures[fruit["type"]]
-			var trans = - Vector2(
-					settings.cell_size / 2.0,
-					settings.cell_size / 2.0
-				)
-			var position = fruit["position"] + trans
-			var size = Vector2(settings.cell_size, settings.cell_size)
-			draw_texture_rect(
-				texture,
-				Rect2(position, size),
-				false
-			)
-		else:
-			draw_circle(
-				fruit["position"],
-				settings.cell_size * settings.fruit_radius_ratio,
-				settings.fruit_colors[fruit["type"]]
-			)
+		draw_fruit(
+			fruit["type"],
+			fruit["position"]
+		)
+
+func draw_fruit(fruit_type: int, center: Vector2) -> void:
+	if 1:
+		var texture: Texture2D = settings.fruit_textures[fruit_type]
+		var size := Vector2(settings.cell_size, settings.cell_size)
+		var position := center - size / 2.0
+
+		draw_texture_rect(
+			texture,
+			Rect2(position, size),
+			false
+		)
+	else:
+		draw_circle(
+			center,
+			settings.cell_size * settings.fruit_radius_ratio,
+			settings.fruit_colors[fruit_type]
+		)
