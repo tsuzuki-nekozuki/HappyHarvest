@@ -1,30 +1,13 @@
 class_name BoardRenderer
 extends Node2D
 
+@export var settings: GameSettings
+
+# Board objects
+var rules := BoardRules.new()
+
 var board_data: Array = []
 var cursor_position := Vector2i.ZERO
-
-# Board size
-const COLUMNS := 8
-const ROWS := 10
-
-# One cell size
-const CELL_SIZE := 72
-
-# Top left position on the board
-const BOARD_ORIGIN := Vector2(72, 120)
-
-# Fruit types
-const FRUIT_TYPES := 6
-const EMPTY := -1
-const FRUIT_COLORS := [
-	Color("#E74C3C"), # Apple
-	Color("#F39C12"), # Orange
-	Color("#8E44AD"), # Grape
-	Color("#EC407A"), # Strawberry
-	Color("#27AE60"), # Watermelon
-	Color("#A8C94A")  # Pear
-]
 
 # Animation
 var animated_fruits: Array[Dictionary] = []
@@ -42,19 +25,19 @@ func update_board(
 # Board
 func _draw() -> void:
 	# Draw cell backgrounds and boundaries.
-	for x in range(COLUMNS):
-		for y in range(ROWS):
+	for x in range(BoardRules.COLUMNS):
+		for y in range(BoardRules.ROWS):
 			# Start from bottom left
-			var screen_x = BOARD_ORIGIN.x + x * CELL_SIZE
-			var screen_y = BOARD_ORIGIN.y + (ROWS - 1 - y) * CELL_SIZE
+			var screen_x = settings.board_origin.x + x * settings.cell_size
+			var screen_y = settings.board_origin.y + (BoardRules.ROWS - 1 - y) * settings.cell_size
 
 			var position = Vector2(screen_x, screen_y)
-			var size = Vector2(CELL_SIZE, CELL_SIZE)
+			var size = Vector2(settings.cell_size, settings.cell_size)
 
 			# Fill background
-			draw_rect(Rect2(position, size), Color("#31543D"))
+			draw_rect(Rect2(position, size), settings.background_color)
 			# Draw boundaries
-			draw_rect(Rect2(position, size), Color("#73916E"), false, 2.0)
+			draw_rect(Rect2(position, size), settings.border_color, false, 2.0)
 
 	# Draw fruits.
 	if animated_fruits.is_empty():
@@ -63,33 +46,33 @@ func _draw() -> void:
 		draw_animated_fruits()
 
 	# Draw the cursor.
-	var cursor_screen_x = BOARD_ORIGIN.x + cursor_position.x * CELL_SIZE
-	var cursor_screen_y = BOARD_ORIGIN.y + (ROWS - 1 - cursor_position.y) * CELL_SIZE
+	var cursor_screen_x = settings.board_origin.x + cursor_position.x * settings.cell_size
+	var cursor_screen_y = settings.board_origin.y + (BoardRules.ROWS - 1 - cursor_position.y) * settings.cell_size
 
 	var cursor_rect = Rect2(
 		Vector2(cursor_screen_x, cursor_screen_y),
-		Vector2(CELL_SIZE, CELL_SIZE)
+		Vector2(settings.cell_size, settings.cell_size)
 	)
 
-	draw_rect(cursor_rect, Color.YELLOW, false, 4.0)
+	draw_rect(cursor_rect, settings.cursor_color, false, 4.0)
 
 func draw_board_fruits() -> void:
-	for x in range(COLUMNS):
-		for y in range(ROWS):
+	for x in range(BoardRules.COLUMNS):
+		for y in range(BoardRules.ROWS):
 			var fruit_type = board_data[x][y]
 
-			if fruit_type == EMPTY:
+			if fruit_type == BoardRules.EMPTY:
 				continue
 
 			var center = Vector2(
-				BOARD_ORIGIN.x + x * CELL_SIZE + CELL_SIZE / 2.0,
-				BOARD_ORIGIN.y + (ROWS - 1 - y) * CELL_SIZE + CELL_SIZE / 2.0
+				settings.board_origin.x + x * settings.cell_size + settings.cell_size / 2.0,
+				settings.board_origin.y + (BoardRules.ROWS - 1 - y) * settings.cell_size + settings.cell_size / 2.0
 			)
 
 			draw_circle(
 				center,
-				CELL_SIZE * 0.32,
-				FRUIT_COLORS[fruit_type]
+				settings.cell_size * settings.fruit_radius_ratio,
+				settings.fruit_colors[fruit_type]
 			)
 
 func draw_animated_fruits() -> void:
@@ -97,6 +80,6 @@ func draw_animated_fruits() -> void:
 	for fruit in animated_fruits:
 		draw_circle(
 			fruit["position"],
-			CELL_SIZE * 0.32,
-			FRUIT_COLORS[fruit["type"]]
+			settings.cell_size * settings.fruit_radius_ratio,
+			settings.fruit_colors[fruit["type"]]
 		)

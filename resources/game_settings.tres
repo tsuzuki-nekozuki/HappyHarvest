@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="GameSettings" format=3 uid="uid://c4fmxa3oj7kla"]
+
+[ext_resource type="Script" uid="uid://c5037jnn0o02s" path="res://scripts/game_settings.gd" id="1_ks8vh"]
+
+[resource]
+script = ExtResource("1_ks8vh")
+fruit_colors = Array[Color]([Color(0.90588236, 0.29803923, 0.23529412, 1), Color(0.9529412, 0.6117647, 0.07058824, 1), Color(0.5568628, 0.26666668, 0.6784314, 1), Color(0.9254902, 0.2509804, 0.47843137, 1), Color(0.15294118, 0.68235296, 0.3764706, 1), Color(0.65882355, 0.7882353, 0.2901961, 1)])
+metadata/_custom_type_script = "uid://c5037jnn0o02s"

@@ -5,15 +5,18 @@
 [ext_resource type="Script" uid="uid://b4yvnryr7sfq0" path="res://scenes/ui.gd" id="2_0wfyh"]
 [ext_resource type="Script" uid="uid://6474tuj80noh" path="res://scenes/board_renderer.gd" id="3_jyhfs"]
 [ext_resource type="Script" uid="uid://dfllmpi68rwcm" path="res://scenes/board_animation.gd" id="4_tbgi4"]
+[ext_resource type="Resource" uid="uid://c4fmxa3oj7kla" path="res://resources/game_settings.tres" id="5_o6xl0"]
 
 [node name="Main" type="Node2D" unique_id=1733383246]
 script = ExtResource("1_sugp2")
 
 [node name="Board" type="Node2D" parent="." unique_id=365133282]
 script = ExtResource("1_o5qli")
+settings = ExtResource("5_o6xl0")
 
 [node name="Renderer" type="Node2D" parent="Board" unique_id=769318872]
 script = ExtResource("3_jyhfs")
+settings = ExtResource("5_o6xl0")
 
 [node name="Animation" type="Node" parent="Board" unique_id=2027602063]
 script = ExtResource("4_tbgi4")
