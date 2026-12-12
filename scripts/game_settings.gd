@@ -8,6 +8,8 @@ extends Resource
 @export_group("Fruit")
 @export_range(0.1, 0.5, 0.01) var fruit_radius_ratio: float = 0.32
 @export var fruit_colors: Array[Color] = []
+@export var fruit_size_ratio: float = 0.95
+@export var fruit_textures: Array[Texture2D] = []
 
 @export_group("Board Colors")
 @export var background_color: Color = Color("#31543D")

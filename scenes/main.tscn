@@ -6,6 +6,19 @@
 [ext_resource type="Script" uid="uid://6474tuj80noh" path="res://scenes/board_renderer.gd" id="3_jyhfs"]
 [ext_resource type="Script" uid="uid://dfllmpi68rwcm" path="res://scenes/board_animation.gd" id="4_tbgi4"]
 [ext_resource type="Resource" uid="uid://c4fmxa3oj7kla" path="res://resources/game_settings.tres" id="5_o6xl0"]
+[ext_resource type="Texture2D" uid="uid://b42fovx1pbbnw" path="res://assets/fruits/apple.png" id="5_trceg"]
+[ext_resource type="Texture2D" uid="uid://ddy0c7o3ayntu" path="res://assets/fruits/orange.png" id="6_a8y0u"]
+[ext_resource type="Texture2D" uid="uid://brmnvfis4w1bm" path="res://assets/fruits/grapes.png" id="7_jkv2x"]
+[ext_resource type="Texture2D" uid="uid://cj51s1s36q1u2" path="res://assets/fruits/strawberry.png" id="8_jbj1t"]
+[ext_resource type="Texture2D" uid="uid://bn1drbo0k1iv1" path="res://assets/fruits/watermelon.png" id="9_muem4"]
+[ext_resource type="Texture2D" uid="uid://doggbodb1yvfa" path="res://assets/fruits/pear.png" id="10_dp3eg"]
+[ext_resource type="Script" uid="uid://c5037jnn0o02s" path="res://scripts/game_settings.gd" id="11_0ld40"]
+
+[sub_resource type="Resource" id="Resource_gqmmt"]
+script = ExtResource("11_0ld40")
+fruit_colors = Array[Color]([Color(0.90588236, 0.29803923, 0.23529412, 1), Color(0.9529412, 0.6117647, 0.07058824, 1), Color(0.5568628, 0.26666668, 0.6784314, 1), Color(0.9254902, 0.2509804, 0.47843137, 1), Color(0.15294118, 0.68235296, 0.3764706, 1), Color(0.65882355, 0.7882353, 0.2901961, 1)])
+fruit_textures = Array[Texture2D]([ExtResource("5_trceg"), ExtResource("6_a8y0u"), ExtResource("7_jkv2x"), ExtResource("8_jbj1t"), ExtResource("9_muem4"), ExtResource("10_dp3eg")])
+metadata/_custom_type_script = "uid://c5037jnn0o02s"
 
 [node name="Main" type="Node2D" unique_id=1733383246]
 script = ExtResource("1_sugp2")
@@ -16,7 +29,7 @@ settings = ExtResource("5_o6xl0")
 
 [node name="Renderer" type="Node2D" parent="Board" unique_id=769318872]
 script = ExtResource("3_jyhfs")
-settings = ExtResource("5_o6xl0")
+settings = SubResource("Resource_gqmmt")
 
 [node name="Animation" type="Node" parent="Board" unique_id=2027602063]
 script = ExtResource("4_tbgi4")
