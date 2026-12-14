@@ -47,6 +47,9 @@ func _draw() -> void:
 		draw_animated_fruits()
 
 	draw_next_lineup()
+	# Draw the grass foreground.
+	draw_grass()
+
 
 	# Draw the cursor.
 	var cursor_screen_x = settings.board_origin.x + cursor_position.x * settings.cell_size
@@ -71,7 +74,28 @@ func draw_next_lineup() -> void:
 			settings.board_origin.y + (BoardRules.ROWS + 0.5) * settings.cell_size
 		)
 
-		draw_animated_fruits()
+		draw_fruit(fruit_type, center)
+
+func draw_grass() -> void:
+	var grass_height := settings.cell_size * 0.6
+
+	var grass_position := Vector2(
+		settings.board_origin.x,
+		settings.board_origin.y
+			+ BoardRules.ROWS * settings.cell_size
+			+ settings.cell_size
+			- grass_height
+	)
+
+	var grass_size := Vector2(
+		BoardRules.COLUMNS * settings.cell_size,
+		grass_height
+	)
+
+	draw_rect(
+		Rect2(grass_position, grass_size),
+		Color("#568B45")
+	)
 
 func draw_animated_fruits() -> void:
 	# Animated drawing.

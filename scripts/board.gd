@@ -321,4 +321,26 @@ func prepare_lineup_animations() -> Array[Dictionary]:
 				"to": to_position
 			})
 
+	# Add the new bottom row.
+	for x in range(BoardRules.COLUMNS):
+		var fruit_type = next_lineup_row[x]
+
+		var to_position := Vector2(
+			settings.board_origin.x + x * settings.cell_size + settings.cell_size / 2.0,
+			settings.board_origin.y
+				+ (BoardRules.ROWS - 0.5) * settings.cell_size
+		)
+
+		var from_position := Vector2(
+			to_position.x,
+			settings.board_origin.y
+				+ (BoardRules.ROWS + 0.5) * settings.cell_size
+		)
+
+		animations.append({
+			"type": fruit_type,
+			"from": from_position,
+			"to": to_position
+		})
+
 	return animations
