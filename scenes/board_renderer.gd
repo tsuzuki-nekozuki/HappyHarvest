@@ -8,18 +8,19 @@ var rules := BoardRules.new()
 
 var board_data: Array = []
 var cursor_position := Vector2i.ZERO
-
-# Animation
 var animated_fruits: Array[Dictionary] = []
+var next_lineup_row: Array = []
 
 func update_board(
 		new_board: Array,
 		new_cursor_position: Vector2i,
-		new_animated_fruits: Array[Dictionary]
+		new_animated_fruits: Array[Dictionary],
+		new_next_lineup_row: Array
 	) -> void:
 	board_data = new_board
 	cursor_position = new_cursor_position
 	animated_fruits = new_animated_fruits
+	next_lineup_row = new_next_lineup_row
 	queue_redraw()
 
 # Board
@@ -45,6 +46,8 @@ func _draw() -> void:
 	else:
 		draw_animated_fruits()
 
+	draw_next_lineup()
+
 	# Draw the cursor.
 	var cursor_screen_x = settings.board_origin.x + cursor_position.x * settings.cell_size
 	var cursor_screen_y = settings.board_origin.y + (BoardRules.ROWS - 1 - cursor_position.y) * settings.cell_size
@@ -55,6 +58,28 @@ func _draw() -> void:
 	)
 
 	draw_rect(cursor_rect, settings.cursor_color, false, 4.0)
+
+func draw_next_lineup() -> void:
+	if next_lineup_row.size() != BoardRules.COLUMNS:
+		return
+
+	for x in range(BoardRules.COLUMNS):
+		var fruit_type = next_lineup_row[x]
+
+		var center := Vector2(
+			settings.board_origin.x + (x + 0.5) * settings.cell_size,
+			settings.board_origin.y + (BoardRules.ROWS + 0.5) * settings.cell_size
+		)
+
+		draw_animated_fruits()
+
+func draw_animated_fruits() -> void:
+	# Animated drawing.
+	for fruit in animated_fruits:
+		draw_fruit(
+			fruit["type"],
+			fruit["position"]
+		)
 
 func draw_board_fruits() -> void:
 	for x in range(BoardRules.COLUMNS):
@@ -69,14 +94,6 @@ func draw_board_fruits() -> void:
 				settings.board_origin.y + (BoardRules.ROWS - 1 - y) * settings.cell_size + settings.cell_size / 2.0
 			)
 			draw_fruit(fruit_type, center)
-
-func draw_animated_fruits() -> void:
-	# Animated drawing.
-	for fruit in animated_fruits:
-		draw_fruit(
-			fruit["type"],
-			fruit["position"]
-		)
 
 func draw_fruit(fruit_type: int, center: Vector2) -> void:
 	if 1:

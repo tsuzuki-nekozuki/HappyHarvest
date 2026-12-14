@@ -36,16 +36,17 @@ func _ready() -> void:
 	load_high_score()
 	randomize()
 	initialize_board()
-	renderer.update_board(
-			board,
-			cursor_position,
-			[]
-		)
+	renderer.update_board(board, cursor_position, [], [])
 	animation.frame_updated.connect(_on_animation_frame_updated)
 	animation.animation_finished.connect(_on_animation_finished)
 
 func _on_animation_frame_updated(animated_fruits: Array[Dictionary]) -> void:
-	renderer.update_board(board, cursor_position, animated_fruits)
+	renderer.update_board(
+			board,
+			cursor_position,
+			animated_fruits,
+			next_lineup_row
+		)
 
 func _on_animation_finished() -> void:
 	is_animating = false
@@ -64,7 +65,7 @@ func restart_game() -> void:
 	score_changed.emit(score, high_score)
 	stock_changed.emit(stock)
 
-	renderer.update_board(board, cursor_position, [])
+	renderer.update_board(board, cursor_position, [], [])
 
 # Initialize board
 func initialize_board() -> void:
@@ -119,7 +120,7 @@ func clear_selected_fruit() -> void:
 			break
 
 	stock_changed.emit(stock)
-	renderer.update_board(board, cursor_position, [])
+	renderer.update_board(board, cursor_position, [], next_lineup_row)
 
 func add_score(cleared_count: int) -> void:
 	score += cleared_count * cleared_count
@@ -233,7 +234,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			cursor_position.x = wrapi(cursor_position.x, 0, BoardRules.COLUMNS)
 			cursor_position.y = wrapi(cursor_position.y, 0, BoardRules.ROWS)
 			
-			renderer.update_board(board, cursor_position, [])
+			renderer.update_board(board, cursor_position, [], next_lineup_row)
 			var fruit_type = get_fruit(cursor_position.x, cursor_position.y)
 
 func _input(event: InputEvent) -> void:
@@ -245,7 +246,7 @@ func _input(event: InputEvent) -> void:
 
 		if is_valid_cell(cell):
 			cursor_position = cell
-			renderer.update_board(board, cursor_position, [])
+			renderer.update_board(board, cursor_position, [], next_lineup_row)
 
 	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
@@ -254,7 +255,7 @@ func _input(event: InputEvent) -> void:
 			if is_valid_cell(cell):
 				cursor_position = cell
 				clear_selected_fruit()
-				renderer.update_board(board, cursor_position, [])
+				renderer.update_board(board, cursor_position, [], next_lineup_row)
 	
 func prepare_fall_animations() -> Array[Dictionary]:
 	var animations: Array[Dictionary] = []
