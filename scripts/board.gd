@@ -31,6 +31,7 @@ var high_score := 0
 
 # Animation
 var is_animating := false
+var is_lineup_animating := false
 
 func _ready() -> void:
 	load_high_score()
@@ -41,15 +42,24 @@ func _ready() -> void:
 	animation.animation_finished.connect(_on_animation_finished)
 
 func _on_animation_frame_updated(animated_fruits: Array[Dictionary]) -> void:
+	var preview_row := next_lineup_row
+
+	if is_lineup_animating:
+		preview_row = []
+
 	renderer.update_board(
 			board,
 			cursor_position,
 			animated_fruits,
-			next_lineup_row
+			preview_row
 		)
 
 func _on_animation_finished() -> void:
 	is_animating = false
+	if is_lineup_animating:
+		is_lineup_animating = false
+		rules.generate_next_lineup(next_lineup_row)
+		renderer.update_board(board, cursor_position, [], next_lineup_row)
 
 func restart_game() -> void:
 	# Reset game state.
@@ -133,10 +143,11 @@ func lineup() -> bool:
 		return false
 		
 	is_animating = true
+	is_lineup_animating = true
 	animation.move_fruits(animations)
 
 	# Prepare the following row.
-	rules.generate_next_lineup(next_lineup_row)
+	# rules.generate_next_lineup(next_lineup_row)
 
 	return true
 
