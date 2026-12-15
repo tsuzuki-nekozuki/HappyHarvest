@@ -13,11 +13,13 @@
 [ext_resource type="Texture2D" uid="uid://bn1drbo0k1iv1" path="res://assets/fruits/watermelon.png" id="9_muem4"]
 [ext_resource type="Texture2D" uid="uid://doggbodb1yvfa" path="res://assets/fruits/pear.png" id="10_dp3eg"]
 [ext_resource type="Script" uid="uid://c5037jnn0o02s" path="res://scripts/game_settings.gd" id="11_0ld40"]
+[ext_resource type="Texture2D" uid="uid://xhqf4wja2u0t" path="res://assets/board/grass.png" id="11_a8y0u"]
 
 [sub_resource type="Resource" id="Resource_gqmmt"]
 script = ExtResource("11_0ld40")
 fruit_colors = Array[Color]([Color(0.90588236, 0.29803923, 0.23529412, 1), Color(0.9529412, 0.6117647, 0.07058824, 1), Color(0.5568628, 0.26666668, 0.6784314, 1), Color(0.9254902, 0.2509804, 0.47843137, 1), Color(0.15294118, 0.68235296, 0.3764706, 1), Color(0.65882355, 0.7882353, 0.2901961, 1)])
 fruit_textures = Array[Texture2D]([ExtResource("5_trceg"), ExtResource("6_a8y0u"), ExtResource("7_jkv2x"), ExtResource("8_jbj1t"), ExtResource("9_muem4"), ExtResource("10_dp3eg")])
+grass_texture = ExtResource("11_a8y0u")
 metadata/_custom_type_script = "uid://c5037jnn0o02s"
 
 [node name="Main" type="Node2D" unique_id=1733383246]

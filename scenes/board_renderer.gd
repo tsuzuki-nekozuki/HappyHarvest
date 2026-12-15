@@ -77,7 +77,9 @@ func draw_next_lineup() -> void:
 		draw_fruit(fruit_type, center)
 
 func draw_grass() -> void:
-	var grass_height := settings.cell_size * 0.6
+	var grass_height := settings.cell_size * 0.7
+	var grass_width := BoardRules.COLUMNS * settings.cell_size
+	var grass_size := Vector2(grass_width, grass_height)
 
 	var grass_position := Vector2(
 		settings.board_origin.x,
@@ -86,16 +88,15 @@ func draw_grass() -> void:
 			+ settings.cell_size
 			- grass_height
 	)
-
-	var grass_size := Vector2(
-		BoardRules.COLUMNS * settings.cell_size,
-		grass_height
+	var grass_rect := Rect2(
+		grass_position,
+		Vector2(grass_width, grass_height)
 	)
 
-	draw_rect(
-		Rect2(grass_position, grass_size),
-		Color("#568B45")
-	)
+	if not settings.grass_texture == null:
+		draw_texture_rect(settings.grass_texture, grass_rect, false)
+	else:
+		draw_rect(Rect2(grass_position, grass_size), Color("#568B45"))
 
 func draw_animated_fruits() -> void:
 	# Animated drawing.
