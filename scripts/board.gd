@@ -55,11 +55,28 @@ func _on_animation_frame_updated(animated_fruits: Array[Dictionary]) -> void:
 		)
 
 func _on_animation_finished() -> void:
-	is_animating = false
 	if is_lineup_animating:
 		is_lineup_animating = false
+		# Prepare the next lineup row.
 		rules.generate_next_lineup(next_lineup_row)
-		renderer.update_board(board, cursor_position, [], next_lineup_row)
+
+	# Add another lineup if enough stock remains.
+	if stock >= 6:
+		stock -= 6
+
+		if lineup():
+			return
+
+		# The board is full.
+		is_game_over = true
+		update_high_score()
+		game_over.emit()
+
+	# Finish the current action.
+	is_animating = false
+
+	renderer.update_board(board, cursor_position, [], next_lineup_row)
+	stock_changed.emit(stock)
 
 func restart_game() -> void:
 	# Reset game state.
@@ -113,23 +130,13 @@ func clear_selected_fruit() -> void:
 	var animations := prepare_fall_animations()
 	rules.compact_board(board)
 
-	is_animating = true
-	animation.move_fruits(animations)
-
 	add_score(cleared_count)
 
 	var stock_increment := rules.get_stock_increment(cleared_count)
 	stock += stock_increment
 
-	while stock >= 6:
-		stock -= 6
-		if not lineup():
-			is_game_over = true
-			update_high_score()
-			game_over.emit()
-			break
-
-	stock_changed.emit(stock)
+	is_animating = true
+	animation.move_fruits(animations)
 
 func add_score(cleared_count: int) -> void:
 	score += cleared_count * cleared_count
@@ -145,9 +152,6 @@ func lineup() -> bool:
 	is_animating = true
 	is_lineup_animating = true
 	animation.move_fruits(animations)
-
-	# Prepare the following row.
-	# rules.generate_next_lineup(next_lineup_row)
 
 	return true
 
