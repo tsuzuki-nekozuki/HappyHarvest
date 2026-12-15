@@ -36,7 +36,7 @@ func _ready() -> void:
 	load_high_score()
 	randomize()
 	initialize_board()
-	renderer.update_board(board, cursor_position, [], [])
+	renderer.update_board(board, cursor_position, [], next_lineup_row)
 	animation.frame_updated.connect(_on_animation_frame_updated)
 	animation.animation_finished.connect(_on_animation_finished)
 
@@ -65,7 +65,7 @@ func restart_game() -> void:
 	score_changed.emit(score, high_score)
 	stock_changed.emit(stock)
 
-	renderer.update_board(board, cursor_position, [], [])
+	renderer.update_board(board, cursor_position, [], next_lineup_row)
 
 # Initialize board
 func initialize_board() -> void:
@@ -120,7 +120,6 @@ func clear_selected_fruit() -> void:
 			break
 
 	stock_changed.emit(stock)
-	renderer.update_board(board, cursor_position, [], next_lineup_row)
 
 func add_score(cleared_count: int) -> void:
 	score += cleared_count * cleared_count
@@ -132,12 +131,12 @@ func lineup() -> bool:
 	# Return if the top row contains a fruit.
 	if not rules.lineup(board, next_lineup_row):
 		return false
+		
+	is_animating = true
+	animation.move_fruits(animations)
 
 	# Prepare the following row.
 	rules.generate_next_lineup(next_lineup_row)
-
-	is_animating = true
-	animation.move_fruits(animations)
 
 	return true
 
@@ -198,44 +197,41 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.keycode == KEY_SPACE:
 		clear_selected_fruit()
 
-	if event is InputEventKey and event.pressed:
-		var moved := false
+	var moved := false
 
-		if event.keycode == KEY_Q:
-			cursor_position.x -= 1
-			cursor_position.y += 1
-			moved = true
-		elif event.keycode == KEY_W:
-			cursor_position.y += 1
-			moved = true
-		elif event.keycode == KEY_E:
-			cursor_position.x += 1
-			cursor_position.y += 1
-			moved = true
-		elif event.keycode == KEY_A:
-			cursor_position.x -= 1
-			moved = true
-		elif event.keycode == KEY_D:
-			cursor_position.x += 1
-			moved = true
-		elif event.keycode == KEY_Z:
-			cursor_position.x -= 1
-			cursor_position.y -= 1
-			moved = true
-		elif event.keycode == KEY_X:
-			cursor_position.y -= 1
-			moved = true
-		elif event.keycode == KEY_C:
-			cursor_position.x += 1
-			cursor_position.y -= 1
-			moved = true
+	if event.keycode == KEY_Q:
+		cursor_position.x -= 1
+		cursor_position.y += 1
+		moved = true
+	elif event.keycode == KEY_W:
+		cursor_position.y += 1
+		moved = true
+	elif event.keycode == KEY_E:
+		cursor_position.x += 1
+		cursor_position.y += 1
+		moved = true
+	elif event.keycode == KEY_A:
+		cursor_position.x -= 1
+		moved = true
+	elif event.keycode == KEY_D:
+		cursor_position.x += 1
+		moved = true
+	elif event.keycode == KEY_Z:
+		cursor_position.x -= 1
+		cursor_position.y -= 1
+		moved = true
+	elif event.keycode == KEY_X:
+		cursor_position.y -= 1
+		moved = true
+	elif event.keycode == KEY_C:
+		cursor_position.x += 1
+		cursor_position.y -= 1
+		moved = true
 
-		if moved:
-			cursor_position.x = wrapi(cursor_position.x, 0, BoardRules.COLUMNS)
-			cursor_position.y = wrapi(cursor_position.y, 0, BoardRules.ROWS)
-			
-			renderer.update_board(board, cursor_position, [], next_lineup_row)
-			var fruit_type = get_fruit(cursor_position.x, cursor_position.y)
+	if moved:
+		cursor_position.x = wrapi(cursor_position.x, 0, BoardRules.COLUMNS)
+		cursor_position.y = wrapi(cursor_position.y, 0, BoardRules.ROWS)
+		renderer.update_board(board, cursor_position, [], next_lineup_row)
 
 func _input(event: InputEvent) -> void:
 	if is_game_over:
@@ -254,8 +250,8 @@ func _input(event: InputEvent) -> void:
 
 			if is_valid_cell(cell):
 				cursor_position = cell
-				clear_selected_fruit()
 				renderer.update_board(board, cursor_position, [], next_lineup_row)
+				clear_selected_fruit()
 	
 func prepare_fall_animations() -> Array[Dictionary]:
 	var animations: Array[Dictionary] = []
