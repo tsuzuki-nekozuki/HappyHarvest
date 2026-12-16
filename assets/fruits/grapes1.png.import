@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddy0c7o3ayntu"
-path="res://.godot/imported/orange.png-6018cdbacfa150533a3d35ddb1674e8f.ctex"
+uid="uid://ccco335f2qd6n"
+path="res://.godot/imported/grapes1.png-c601674ccd082ccbfe3b3f463a97df62.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fruits/orange.png"
-dest_files=["res://.godot/imported/orange.png-6018cdbacfa150533a3d35ddb1674e8f.ctex"]
+source_file="res://assets/fruits/grapes1.png"
+dest_files=["res://.godot/imported/grapes1.png-c601674ccd082ccbfe3b3f463a97df62.ctex"]
 
 [params]
 

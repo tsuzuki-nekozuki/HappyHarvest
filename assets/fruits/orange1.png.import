@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn1drbo0k1iv1"
-path="res://.godot/imported/watermelon.png-69edf7b484566fa63dc9e672662f4550.ctex"
+uid="uid://bu7u8ne55r8lg"
+path="res://.godot/imported/orange1.png-c5c26782d871ec246be7f9a89a798f02.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fruits/watermelon.png"
-dest_files=["res://.godot/imported/watermelon.png-69edf7b484566fa63dc9e672662f4550.ctex"]
+source_file="res://assets/fruits/orange1.png"
+dest_files=["res://.godot/imported/orange1.png-c5c26782d871ec246be7f9a89a798f02.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://doggbodb1yvfa"
-path="res://.godot/imported/pear.png-ed0080624ba2b6a00be0260375aed528.ctex"
+uid="uid://jbo1sg5tvwju"
+path="res://.godot/imported/strawberry1.png-22de4887d08b721bc3833ecbf5a4e15c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fruits/pear.png"
-dest_files=["res://.godot/imported/pear.png-ed0080624ba2b6a00be0260375aed528.ctex"]
+source_file="res://assets/fruits/strawberry1.png"
+dest_files=["res://.godot/imported/strawberry1.png-22de4887d08b721bc3833ecbf5a4e15c.ctex"]
 
 [params]
 
