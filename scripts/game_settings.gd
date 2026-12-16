@@ -17,3 +17,10 @@ extends Resource
 @export var background_color: Color = Color("#31543D")
 @export var border_color: Color = Color("#73916E")
 @export var cursor_color: Color = Color.YELLOW
+
+@export_group("UI")
+@export var count_font: Font
+@export var count_font_size: int = 64
+@export var count_font_color: Color = Color("#7DEBFF")
+@export var count_outline_color: Color = Color("#313D54")
+@export var count_outline_size: int = 8

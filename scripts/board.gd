@@ -251,6 +251,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		cursor_position.y = wrapi(cursor_position.y, 0, BoardRules.ROWS)
 
 		update_selected_positions()
+		update_clear_count()
 		renderer.update_board(board, cursor_position, [], next_lineup_row)
 
 func _input(event: InputEvent) -> void:
@@ -263,6 +264,7 @@ func _input(event: InputEvent) -> void:
 		if is_valid_cell(cell):
 			cursor_position = cell
 			update_selected_positions()
+			update_clear_count()
 			renderer.update_board(board, cursor_position, [], next_lineup_row)
 
 	elif event is InputEventMouseButton:
@@ -378,3 +380,18 @@ func update_selected_positions() -> void:
 	)
 
 	renderer.update_selected_positions(selected_positions)
+
+func update_clear_count() -> void:
+	var fruit_type := get_fruit(cursor_position.x, cursor_position.y)
+
+	if fruit_type == BoardRules.EMPTY:
+		renderer.update_clear_count(0)
+		return
+
+	var positions := rules.get_connected_positions(
+		board,
+		cursor_position,
+		fruit_type
+	)
+
+	renderer.update_clear_count(positions.size())

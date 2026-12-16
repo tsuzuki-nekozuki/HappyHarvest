@@ -11,6 +11,7 @@ var cursor_position := Vector2i.ZERO
 var animated_fruits: Array[Dictionary] = []
 var next_lineup_row: Array = []
 var selected_positions: Array[Vector2i] = []
+var clear_count := 0
 
 func update_board(
 		new_board: Array,
@@ -46,6 +47,15 @@ func _draw() -> void:
 		draw_board_fruits()
 	else:
 		draw_animated_fruits()
+
+	if clear_count > 0:
+		var center := Vector2(
+			settings.board_origin.x
+				+ (cursor_position.x + 0.5) * settings.cell_size,
+			settings.board_origin.y
+				+ (BoardRules.ROWS - 1 - cursor_position.y + 0.5) * settings.cell_size
+		)
+		draw_clear_count(clear_count, center)
 
 	draw_next_lineup()
 	# Draw the grass foreground.
@@ -151,4 +161,40 @@ func draw_fruit(
 
 func update_selected_positions(new_positions: Array[Vector2i]) -> void:
 	selected_positions = new_positions
+	queue_redraw()
+
+func draw_clear_count(count: int, position: Vector2) -> void:
+	if count <= 0:
+		return
+
+	var text := str(count)
+	var font := settings.count_font
+	var font_size := settings.count_font_size
+
+	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var draw_position := position - text_size / 2.0
+
+	draw_string_outline(
+		font,
+		draw_position,
+		text,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		font_size,
+		settings.count_outline_size,
+		settings.count_outline_color
+	)
+
+	draw_string(
+		font,
+		draw_position,
+		text,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		font_size,
+		settings.count_font_color
+	)
+
+func update_clear_count(new_count: int) -> void:
+	clear_count = new_count
 	queue_redraw()

@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://bjw5amjstdwfo" path="res://assets/fruits/apple1.png" id="5_a8y0u"]
 [ext_resource type="Texture2D" uid="uid://qa6f62td7kxi" path="res://assets/fruits/apple2.png" id="5_gqmmt"]
 [ext_resource type="Resource" uid="uid://c4fmxa3oj7kla" path="res://resources/game_settings.tres" id="5_o6xl0"]
+[ext_resource type="FontFile" uid="uid://dwjsjr40qpb0t" path="res://assets/fonts/Fredoka-Bold.ttf" id="5_yc10j"]
 [ext_resource type="Texture2D" uid="uid://bu7u8ne55r8lg" path="res://assets/fruits/orange1.png" id="6_jkv2x"]
 [ext_resource type="Texture2D" uid="uid://c32uivrec6m7k" path="res://assets/fruits/orange2.png" id="6_yc10j"]
 [ext_resource type="Texture2D" uid="uid://ccco335f2qd6n" path="res://assets/fruits/grapes1.png" id="7_jbj1t"]
@@ -27,6 +28,7 @@ fruit_colors = Array[Color]([Color(0.90588236, 0.29803923, 0.23529412, 1), Color
 fruit_textures = Array[Texture2D]([ExtResource("5_a8y0u"), ExtResource("6_jkv2x"), ExtResource("7_jbj1t"), ExtResource("8_muem4"), ExtResource("9_dp3eg"), ExtResource("10_0ld40")])
 fruit_selected_textures = Array[Texture2D]([ExtResource("5_gqmmt"), ExtResource("6_yc10j"), ExtResource("7_jscy8"), ExtResource("8_pm3ni"), ExtResource("9_y6deb"), ExtResource("10_og1vs")])
 grass_texture = ExtResource("11_a8y0u")
+count_font = ExtResource("5_yc10j")
 metadata/_custom_type_script = "uid://c5037jnn0o02s"
 
 [node name="Main" type="Node2D" unique_id=1733383246]
