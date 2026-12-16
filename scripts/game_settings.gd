@@ -10,6 +10,7 @@ extends Resource
 @export var fruit_colors: Array[Color] = []
 @export var fruit_size_ratio: float = 0.95
 @export var fruit_textures: Array[Texture2D] = []
+@export var fruit_selected_textures: Array[Texture2D] = []
 @export var grass_texture: Texture2D
 
 @export_group("Board Colors")

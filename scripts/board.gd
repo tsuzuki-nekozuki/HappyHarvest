@@ -32,6 +32,7 @@ var high_score := 0
 # Animation
 var is_animating := false
 var is_lineup_animating := false
+var selected_positions: Array[Vector2i] = []
 
 func _ready() -> void:
 	load_high_score()
@@ -124,6 +125,9 @@ func clear_selected_fruit() -> void:
 
 	if fruit_type == BoardRules.EMPTY:
 		return
+
+	selected_positions.clear()
+	renderer.update_selected_positions(selected_positions)
 
 	var cleared_count := rules.clear_connected(board, cursor_position, fruit_type)
 	
@@ -242,10 +246,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		cursor_position.x += 1
 		cursor_position.y -= 1
 		moved = true
-
 	if moved:
 		cursor_position.x = wrapi(cursor_position.x, 0, BoardRules.COLUMNS)
 		cursor_position.y = wrapi(cursor_position.y, 0, BoardRules.ROWS)
+
+		update_selected_positions()
 		renderer.update_board(board, cursor_position, [], next_lineup_row)
 
 func _input(event: InputEvent) -> void:
@@ -257,6 +262,7 @@ func _input(event: InputEvent) -> void:
 
 		if is_valid_cell(cell):
 			cursor_position = cell
+			update_selected_positions()
 			renderer.update_board(board, cursor_position, [], next_lineup_row)
 
 	elif event is InputEventMouseButton:
@@ -267,7 +273,7 @@ func _input(event: InputEvent) -> void:
 				cursor_position = cell
 				renderer.update_board(board, cursor_position, [], next_lineup_row)
 				clear_selected_fruit()
-	
+
 func prepare_fall_animations() -> Array[Dictionary]:
 	var animations: Array[Dictionary] = []
 
@@ -355,3 +361,20 @@ func prepare_lineup_animations() -> Array[Dictionary]:
 		})
 
 	return animations
+
+func update_selected_positions() -> void:
+	selected_positions.clear()
+
+	var fruit_type := get_fruit(cursor_position.x, cursor_position.y)
+
+	if fruit_type == BoardRules.EMPTY:
+		renderer.update_selected_positions(selected_positions)
+		return
+
+	selected_positions = rules.get_connected_positions(
+		board,
+		cursor_position,
+		fruit_type
+	)
+
+	renderer.update_selected_positions(selected_positions)

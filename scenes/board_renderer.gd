@@ -10,6 +10,7 @@ var board_data: Array = []
 var cursor_position := Vector2i.ZERO
 var animated_fruits: Array[Dictionary] = []
 var next_lineup_row: Array = []
+var selected_positions: Array[Vector2i] = []
 
 func update_board(
 		new_board: Array,
@@ -118,13 +119,23 @@ func draw_board_fruits() -> void:
 				settings.board_origin.x + x * settings.cell_size + settings.cell_size / 2.0,
 				settings.board_origin.y + (BoardRules.ROWS - 1 - y) * settings.cell_size + settings.cell_size / 2.0
 			)
-			draw_fruit(fruit_type, center)
+			var is_selected := Vector2i(x, y) in selected_positions
+			draw_fruit(fruit_type, center, is_selected)
 
-func draw_fruit(fruit_type: int, center: Vector2) -> void:
+func draw_fruit(
+		fruit_type: int,
+		center: Vector2,
+		is_selected: bool = false
+	) -> void:
+	var size := Vector2(settings.cell_size, settings.cell_size)
+	var position := center - size / 2.0
 	if 1:
-		var texture: Texture2D = settings.fruit_textures[fruit_type]
-		var size := Vector2(settings.cell_size, settings.cell_size)
-		var position := center - size / 2.0
+		var texture: Texture2D
+
+		if is_selected:
+			texture = settings.fruit_selected_textures[fruit_type]
+		else:
+			texture = settings.fruit_textures[fruit_type]
 
 		draw_texture_rect(
 			texture,
@@ -137,3 +148,7 @@ func draw_fruit(fruit_type: int, center: Vector2) -> void:
 			settings.cell_size * settings.fruit_radius_ratio,
 			settings.fruit_colors[fruit_type]
 		)
+
+func update_selected_positions(new_positions: Array[Vector2i]) -> void:
+	selected_positions = new_positions
+	queue_redraw()

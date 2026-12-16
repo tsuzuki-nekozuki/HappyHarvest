@@ -54,6 +54,58 @@ func clear_connected(
 
 	return cleared_count
 
+# Get all connected fruits without modifying the board.
+func get_connected_positions(
+		board_data: Array,
+		position: Vector2i,
+		target_type: int
+	) -> Array[Vector2i]:
+
+	var positions: Array[Vector2i] = []
+	var visited: Dictionary = {}
+
+	_find_connected_positions(
+		board_data,
+		position,
+		target_type,
+		visited,
+		positions
+	)
+
+	return positions
+
+func _find_connected_positions(
+		board_data: Array,
+		position: Vector2i,
+		target_type: int,
+		visited: Dictionary,
+		positions: Array[Vector2i]
+	) -> void:
+
+	if position.x < 0 or position.x >= COLUMNS:
+		return
+
+	if position.y < 0 or position.y >= ROWS:
+		return
+
+	if board_data[position.x][position.y] != target_type:
+		return
+
+	if visited.has(position):
+		return
+
+	visited[position] = true
+	positions.append(position)
+
+	for direction in DIRECTIONS:
+		_find_connected_positions(
+			board_data,
+			position + direction,
+			target_type,
+			visited,
+			positions
+		)
+
 func get_stock_increment(cleared_count: int) -> int:
 	if cleared_count <= 0:
 		return 0
