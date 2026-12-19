@@ -33,6 +33,8 @@ var high_score := 0
 var is_animating := false
 var is_lineup_animating := false
 var selected_positions: Array[Vector2i] = []
+var pending_cleared_count := 0
+var pending_fruit_type := BoardRules.EMPTY
 
 func _ready() -> void:
 	load_high_score()
@@ -41,6 +43,8 @@ func _ready() -> void:
 	renderer.update_board(board, cursor_position, [], next_lineup_row)
 	animation.frame_updated.connect(_on_animation_frame_updated)
 	animation.animation_finished.connect(_on_animation_finished)
+	animation.juice_frame_updated.connect(_on_juice_frame_updated)
+	animation.juice_animation_finished.connect(_on_juice_animation_finished)
 
 func _on_animation_frame_updated(animated_fruits: Array[Dictionary]) -> void:
 	var preview_row := next_lineup_row
@@ -126,21 +130,47 @@ func clear_selected_fruit() -> void:
 	if fruit_type == BoardRules.EMPTY:
 		return
 
+	var cleared_positions := rules.get_connected_positions(
+		board,
+		cursor_position,
+		fruit_type
+	)
+	var fruit_positions: Array[Vector2] = []
+	for cell in cleared_positions:
+		var position := Vector2(
+			settings.board_origin.x + (cell.x + 0.5) * settings.cell_size,
+			settings.board_origin.y
+				+ (BoardRules.ROWS - 1 - cell.y + 0.5) * settings.cell_size
+		)
+		fruit_positions.append(position)
+
+	var particles := animation.create_juice_particles(
+		fruit_positions,
+		settings.fruit_colors[fruit_type]
+	)
 	selected_positions.clear()
 	renderer.update_selected_positions(selected_positions)
 
-	var cleared_count := rules.clear_connected(board, cursor_position, fruit_type)
-	
-	var animations := prepare_fall_animations()
-	rules.compact_board(board)
+	#var cleared_count := rules.clear_connected(board, cursor_position, fruit_type)
+	#
+	#var animations := prepare_fall_animations()
+	#rules.compact_board(board)
+#
+	#add_score(cleared_count)
+#
+	#var stock_increment := rules.get_stock_increment(cleared_count)
+	#stock += stock_increment
+#
+	#is_animating = true
+	#animation.move_fruits(animations)
+	var cleared_count := cleared_positions.size()
 
-	add_score(cleared_count)
-
-	var stock_increment := rules.get_stock_increment(cleared_count)
-	stock += stock_increment
+	pending_cleared_count = cleared_positions.size()
+	pending_fruit_type = fruit_type
 
 	is_animating = true
-	animation.move_fruits(animations)
+	renderer.update_hidden_positions(cleared_positions)
+	animation.splash_juice(particles)
 
 func add_score(cleared_count: int) -> void:
 	score += cleared_count * cleared_count
@@ -207,7 +237,7 @@ func is_valid_cell(position: Vector2i) -> bool:
 	)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_game_over:
+	if is_game_over or is_animating:
 		return
 	
 	if not (event is InputEventKey and event.pressed):
@@ -255,7 +285,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		renderer.update_board(board, cursor_position, [], next_lineup_row)
 
 func _input(event: InputEvent) -> void:
-	if is_game_over:
+	if is_game_over or is_animating:
 		return
 
 	if event is InputEventMouseMotion:
@@ -395,3 +425,24 @@ func update_clear_count() -> void:
 	)
 
 	renderer.update_clear_count(positions.size())
+
+func _on_juice_frame_updated(particles: Array[Dictionary]) -> void:
+	renderer.update_juice_particles(particles)
+
+func _on_juice_animation_finished() -> void:
+	var cleared_count := rules.clear_connected(
+		board,
+		cursor_position,
+		pending_fruit_type
+	)
+
+	var animations := prepare_fall_animations()
+	rules.compact_board(board)
+
+	add_score(cleared_count)
+
+	var stock_increment := rules.get_stock_increment(cleared_count)
+	stock += stock_increment
+	
+	renderer.update_hidden_positions([])
+	animation.move_fruits(animations)

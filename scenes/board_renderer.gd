@@ -12,6 +12,8 @@ var animated_fruits: Array[Dictionary] = []
 var next_lineup_row: Array = []
 var selected_positions: Array[Vector2i] = []
 var clear_count := 0
+var juice_particles: Array[Dictionary] = []
+var hidden_positions: Array[Vector2i] = []
 
 func update_board(
 		new_board: Array,
@@ -61,7 +63,6 @@ func _draw() -> void:
 	# Draw the grass foreground.
 	draw_grass()
 
-
 	# Draw the cursor.
 	var cursor_screen_x = settings.board_origin.x + cursor_position.x * settings.cell_size
 	var cursor_screen_y = settings.board_origin.y + (BoardRules.ROWS - 1 - cursor_position.y) * settings.cell_size
@@ -72,6 +73,8 @@ func _draw() -> void:
 	)
 
 	draw_rect(cursor_rect, settings.cursor_color, false, 4.0)
+
+	draw_juice_particles()
 
 func draw_next_lineup() -> void:
 	if next_lineup_row.size() != BoardRules.COLUMNS:
@@ -125,11 +128,16 @@ func draw_board_fruits() -> void:
 			if fruit_type == BoardRules.EMPTY:
 				continue
 
+			var cell := Vector2i(x, y)
+			if hidden_positions.has(cell):
+				continue
+
 			var center = Vector2(
 				settings.board_origin.x + x * settings.cell_size + settings.cell_size / 2.0,
 				settings.board_origin.y + (BoardRules.ROWS - 1 - y) * settings.cell_size + settings.cell_size / 2.0
 			)
 			var is_selected := Vector2i(x, y) in selected_positions
+
 			draw_fruit(fruit_type, center, is_selected)
 
 func draw_fruit(
@@ -197,4 +205,20 @@ func draw_clear_count(count: int, position: Vector2) -> void:
 
 func update_clear_count(new_count: int) -> void:
 	clear_count = new_count
+	queue_redraw()
+
+func update_juice_particles(particles: Array[Dictionary]) -> void:
+	juice_particles = particles
+	queue_redraw()
+
+func draw_juice_particles() -> void:
+	for particle in juice_particles:
+		draw_circle(
+			particle["position"],
+			particle["size"],
+			particle["color"]
+		)
+
+func update_hidden_positions(positions: Array[Vector2i]) -> void:
+	hidden_positions = positions
 	queue_redraw()
