@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cghwt7gmie72a"]
 
+[ext_resource type="Texture2D" uid="uid://bykup376pts3x" path="res://assets/backgrounds/background.png" id="1_0wfyh"]
 [ext_resource type="Script" uid="uid://bwq5l6e0ss0jr" path="res://scripts/board.gd" id="1_o5qli"]
 [ext_resource type="Script" uid="uid://bjjj32rrirrhu" path="res://scenes/main.gd" id="1_sugp2"]
 [ext_resource type="Script" uid="uid://b4yvnryr7sfq0" path="res://scenes/ui.gd" id="2_0wfyh"]
@@ -119,3 +120,9 @@ offset_top = 470.0
 offset_right = 485.0
 offset_bottom = 540.0
 text = "RESTART"
+
+[node name="Background" type="Sprite2D" parent="." unique_id=632599718]
+z_index = -1
+position = Vector2(360, 480)
+scale = Vector2(0.663, 0.663)
+texture = ExtResource("1_0wfyh")
