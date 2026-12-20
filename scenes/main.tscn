@@ -32,6 +32,41 @@ grass_texture = ExtResource("11_a8y0u")
 count_font = ExtResource("5_yc10j")
 metadata/_custom_type_script = "uid://c5037jnn0o02s"
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pm3ni"]
+bg_color = Color(0.72156864, 0.9019608, 0.627451, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y6deb"]
+bg_color = Color(0.72156864, 0.9019608, 0.627451, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_og1vs"]
+bg_color = Color(0.72156864, 0.9019608, 0.627451, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2wyq8"]
+bg_color = Color(0.72156864, 0.9019608, 0.627451, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vxglm"]
+bg_color = Color(0.72156864, 0.9019608, 0.627451, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
 [node name="Main" type="Node2D" unique_id=1733383246]
 script = ExtResource("1_sugp2")
 
@@ -95,14 +130,35 @@ offset_right = 296.0
 offset_bottom = 32.0
 text = "STOCK"
 
-[node name="GrowthProgress" type="ProgressBar" parent="UI/GrowthPanel" unique_id=916397500]
+[node name="Indicators" type="HBoxContainer" parent="UI/GrowthPanel" unique_id=8642946]
 layout_mode = 0
-offset_top = 42.0
-offset_right = 296.0
-offset_bottom = 69.0
-max_value = 6.0
-step = 1.0
-show_percentage = false
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Indicator1" type="Panel" parent="UI/GrowthPanel/Indicators" unique_id=1243450078]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pm3ni")
+
+[node name="Indicator2" type="Panel" parent="UI/GrowthPanel/Indicators" unique_id=1763908023]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_y6deb")
+
+[node name="Indicator3" type="Panel" parent="UI/GrowthPanel/Indicators" unique_id=1335579946]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_og1vs")
+
+[node name="Indicator4" type="Panel" parent="UI/GrowthPanel/Indicators" unique_id=853670064]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_2wyq8")
+
+[node name="Indicator5" type="Panel" parent="UI/GrowthPanel/Indicators" unique_id=997004166]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_vxglm")
 
 [node name="GameOverPanel" type="Control" parent="UI" unique_id=994562871]
 visible = false

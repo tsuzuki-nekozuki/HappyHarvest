@@ -3,7 +3,13 @@ extends CanvasLayer
 @onready var score_label: Label = $ScorePanel/ScoreLabel
 @onready var high_score_label: Label = $ScorePanel/HighScoreLabel
 @onready var growth_label: Label = $GrowthPanel/GrowthLabel
-@onready var growth_progress: ProgressBar = $GrowthPanel/GrowthProgress
+@onready var growth_indicators: Array[Panel] = [
+	$GrowthPanel/Indicators/Indicator1,
+	$GrowthPanel/Indicators/Indicator2,
+	$GrowthPanel/Indicators/Indicator3,
+	$GrowthPanel/Indicators/Indicator4,
+	$GrowthPanel/Indicators/Indicator5,
+]
 @onready var game_over_panel: Control = $GameOverPanel
 @onready var restart_button: Button = $GameOverPanel/RestartButton
 
@@ -14,8 +20,16 @@ func update_score_display(score: int, high_score: int) -> void:
 	high_score_label.text = "HIGH SCORE: %d" % high_score
 
 func update_growth_display(growth: int) -> void:
-	growth_label.text = "GROWTH: %d / 6" % growth
-	growth_progress.value = growth
+	growth_label.text = "GROWTH"
+
+	for i in range(growth_indicators.size()):
+		var style := StyleBoxFlat.new()
+
+		style.bg_color = Color("#B8E6A0") if i < 5 - growth else Color("#31543D")
+
+		style.set_corner_radius_all(12)
+
+		growth_indicators[i].add_theme_stylebox_override("panel", style)
 
 func show_game_over() -> void:
 	game_over_panel.visible = true
