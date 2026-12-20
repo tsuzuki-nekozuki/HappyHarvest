@@ -5,7 +5,7 @@ extends Node2D
 @export var settings: GameSettings
 
 signal score_changed(score: int, high_score: int)
-signal stock_changed(stock: int)
+signal growth_changed(growth: int)
 signal game_over
 
 # Board objects
@@ -18,8 +18,8 @@ var next_lineup_row: Array = []
 # Cursor position
 var cursor_position := Vector2i(0, 0)
 
-# Stock and score
-var stock := 0
+# Growth and score
+var growth := 0
 var score := 0
 
 # Game status
@@ -65,9 +65,9 @@ func _on_animation_finished() -> void:
 		# Prepare the next lineup row.
 		rules.generate_next_lineup(next_lineup_row)
 
-	# Add another lineup if enough stock remains.
-	if stock >= 6:
-		stock -= 6
+	# Add another lineup if enough growth remains.
+	if growth >= 6:
+		growth -= 6
 
 		if lineup():
 			return
@@ -81,12 +81,12 @@ func _on_animation_finished() -> void:
 	is_animating = false
 
 	renderer.update_board(board, cursor_position, [], next_lineup_row)
-	stock_changed.emit(stock)
+	growth_changed.emit(growth)
 
 func restart_game() -> void:
 	# Reset game state.
 	score = 0
-	stock = 0
+	growth = 0
 	cursor_position = Vector2i(0, 0)
 	is_game_over = false
 
@@ -95,7 +95,7 @@ func restart_game() -> void:
 
 	# Notify UI.
 	score_changed.emit(score, high_score)
-	stock_changed.emit(stock)
+	growth_changed.emit(growth)
 
 	renderer.update_board(board, cursor_position, [], next_lineup_row)
 
@@ -158,8 +158,8 @@ func clear_selected_fruit() -> void:
 #
 	#add_score(cleared_count)
 #
-	#var stock_increment := rules.get_stock_increment(cleared_count)
-	#stock += stock_increment
+	#var growth_increment := rules.get_growth_increment(cleared_count)
+	#growth += growth_increment
 #
 	#is_animating = true
 	#animation.move_fruits(animations)
@@ -441,8 +441,8 @@ func _on_juice_animation_finished() -> void:
 
 	add_score(cleared_count)
 
-	var stock_increment := rules.get_stock_increment(cleared_count)
-	stock += stock_increment
+	var growth_increment := rules.get_growth_increment(cleared_count)
+	growth += growth_increment
 	
 	renderer.update_hidden_positions([])
 	animation.move_fruits(animations)

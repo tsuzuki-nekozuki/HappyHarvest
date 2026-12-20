@@ -5,10 +5,10 @@ extends Node2D
 
 func _ready() -> void:
 	board.score_changed.connect(ui.update_score_display)
-	board.stock_changed.connect(ui.update_stock_display)
+	board.growth_changed.connect(ui.update_growth_display)
 
 	ui.update_score_display(board.score, board.high_score)
-	ui.update_stock_display(board.stock)
+	ui.update_growth_display(board.growth)
 
 	board.game_over.connect(ui.show_game_over)
 

@@ -2,8 +2,8 @@ extends CanvasLayer
 
 @onready var score_label: Label = $ScorePanel/ScoreLabel
 @onready var high_score_label: Label = $ScorePanel/HighScoreLabel
-@onready var stock_label: Label = $StockPanel/StockLabel
-@onready var stock_progress: ProgressBar = $StockPanel/StockProgress
+@onready var growth_label: Label = $GrowthPanel/GrowthLabel
+@onready var growth_progress: ProgressBar = $GrowthPanel/GrowthProgress
 @onready var game_over_panel: Control = $GameOverPanel
 @onready var restart_button: Button = $GameOverPanel/RestartButton
 
@@ -13,9 +13,9 @@ func update_score_display(score: int, high_score: int) -> void:
 	score_label.text = "SCORE: %d" % score
 	high_score_label.text = "HIGH SCORE: %d" % high_score
 
-func update_stock_display(stock: int) -> void:
-	stock_label.text = "STOCK: %d / 6" % stock
-	stock_progress.value = stock
+func update_growth_display(growth: int) -> void:
+	growth_label.text = "GROWTH: %d / 6" % growth
+	growth_progress.value = growth
 
 func show_game_over() -> void:
 	game_over_panel.visible = true

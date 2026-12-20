@@ -106,7 +106,7 @@ func _find_connected_positions(
 			positions
 		)
 
-func get_stock_increment(cleared_count: int) -> int:
+func get_growth_increment(cleared_count: int) -> int:
 	if cleared_count <= 0:
 		return 0
 
