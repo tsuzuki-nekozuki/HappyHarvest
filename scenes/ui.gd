@@ -25,7 +25,7 @@ func update_growth_display(growth: int) -> void:
 	for i in range(growth_indicators.size()):
 		var style := StyleBoxFlat.new()
 
-		style.bg_color = Color("#B8E6A0") if i < 5 - growth else Color("#31543D")
+		style.bg_color = Color("#F5D76E") if i < 5 - growth else Color("#806B38")
 
 		style.set_corner_radius_all(12)
 
