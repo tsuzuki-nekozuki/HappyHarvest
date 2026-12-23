@@ -74,6 +74,7 @@ func _on_animation_finished() -> void:
 
 		# The board is full.
 		is_game_over = true
+		renderer.set_game_over(is_game_over)
 		update_high_score()
 		game_over.emit()
 
@@ -89,6 +90,7 @@ func restart_game() -> void:
 	growth = 0
 	cursor_position = Vector2i(0, 0)
 	is_game_over = false
+	renderer.set_game_over(is_game_over)
 
 	# Generate a new board.
 	initialize_board()

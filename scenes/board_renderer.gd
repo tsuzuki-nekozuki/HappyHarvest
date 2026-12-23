@@ -14,6 +14,9 @@ var selected_positions: Array[Vector2i] = []
 var clear_count := 0
 var juice_particles: Array[Dictionary] = []
 var hidden_positions: Array[Vector2i] = []
+var grayscale_fruit_textures: Array[Texture2D] = []
+var grayscale_selected_textures: Array[Texture2D] = []
+var is_game_over := false
 
 func update_board(
 		new_board: Array,
@@ -75,6 +78,17 @@ func _draw() -> void:
 	draw_rect(cursor_rect, settings.cursor_color, false, 4.0)
 
 	draw_juice_particles()
+
+func _ready() -> void:
+	for texture in settings.fruit_textures:
+		grayscale_fruit_textures.append(
+			create_grayscale_texture(texture)
+		)
+
+	for texture in settings.fruit_selected_textures:
+		grayscale_selected_textures.append(
+			create_grayscale_texture(texture)
+		)
 
 func draw_next_lineup() -> void:
 	if next_lineup_row.size() != BoardRules.COLUMNS:
@@ -150,7 +164,12 @@ func draw_fruit(
 	if 1:
 		var texture: Texture2D
 
-		if is_selected:
+		if is_game_over:
+			if is_selected:
+				texture = grayscale_selected_textures[fruit_type]
+			else:
+				texture = grayscale_fruit_textures[fruit_type]
+		elif is_selected:
 			texture = settings.fruit_selected_textures[fruit_type]
 		else:
 			texture = settings.fruit_textures[fruit_type]
@@ -221,4 +240,26 @@ func draw_juice_particles() -> void:
 
 func update_hidden_positions(positions: Array[Vector2i]) -> void:
 	hidden_positions = positions
+	queue_redraw()
+
+func create_grayscale_texture(source: Texture2D) -> Texture2D:
+	var image := source.get_image()
+	image.convert(Image.FORMAT_RGBA8)
+
+	for y in range(image.get_height()):
+		for x in range(image.get_width()):
+			var color := image.get_pixel(x, y)
+
+			var gray := (
+				color.r * 0.299
+				+ color.g * 0.587
+				+ color.b * 0.114
+			)
+
+			image.set_pixel(x, y, Color(gray, gray, gray, color.a))
+
+	return ImageTexture.create_from_image(image)
+
+func set_game_over(value: bool) -> void:
+	is_game_over = value
 	queue_redraw()
