@@ -6,6 +6,10 @@ extends Node2D
 func _ready() -> void:
 	ui.board = board
 
+	ui.show_menu()
+	board.hide()
+	ui.start_requested.connect(_on_start_requested)
+
 	board.score_changed.connect(ui.update_score_display)
 	board.growth_changed.connect(ui.update_growth_display)
 
@@ -24,3 +28,7 @@ func _ready() -> void:
 
 	ui.restart_requested.connect(board.restart_game)
 	ui.restart_requested.connect(ui.hide_game_over)
+
+func _on_start_requested() -> void:
+	board.show()
+	ui.show_game()

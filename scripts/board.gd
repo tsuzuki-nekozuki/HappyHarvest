@@ -291,56 +291,53 @@ func is_valid_cell(position: Vector2i) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if is_game_over or is_animating:
 		return
-	
-	if not (event is InputEventKey and event.pressed):
-		return
 
-	if event.keycode == KEY_SPACE:
-		clear_selected_fruit()
+	# Keyboard input
+	if event is InputEventKey and event.pressed:
+		if event.keycode == KEY_SPACE:
+			clear_selected_fruit()
 
-	var moved := false
+		var moved := false
 
-	if event.keycode == KEY_Q:
-		cursor_position.x -= 1
-		cursor_position.y += 1
-		moved = true
-	elif event.keycode == KEY_W:
-		cursor_position.y += 1
-		moved = true
-	elif event.keycode == KEY_E:
-		cursor_position.x += 1
-		cursor_position.y += 1
-		moved = true
-	elif event.keycode == KEY_A:
-		cursor_position.x -= 1
-		moved = true
-	elif event.keycode == KEY_D:
-		cursor_position.x += 1
-		moved = true
-	elif event.keycode == KEY_Z:
-		cursor_position.x -= 1
-		cursor_position.y -= 1
-		moved = true
-	elif event.keycode == KEY_X:
-		cursor_position.y -= 1
-		moved = true
-	elif event.keycode == KEY_C:
-		cursor_position.x += 1
-		cursor_position.y -= 1
-		moved = true
-	if moved:
-		cursor_position.x = wrapi(cursor_position.x, 0, BoardRules.COLUMNS)
-		cursor_position.y = wrapi(cursor_position.y, 0, BoardRules.ROWS)
+		if event.keycode == KEY_Q:
+			cursor_position.x -= 1
+			cursor_position.y += 1
+			moved = true
+		elif event.keycode == KEY_W:
+			cursor_position.y += 1
+			moved = true
+		elif event.keycode == KEY_E:
+			cursor_position.x += 1
+			cursor_position.y += 1
+			moved = true
+		elif event.keycode == KEY_A:
+			cursor_position.x -= 1
+			moved = true
+		elif event.keycode == KEY_D:
+			cursor_position.x += 1
+			moved = true
+		elif event.keycode == KEY_Z:
+			cursor_position.x -= 1
+			cursor_position.y -= 1
+			moved = true
+		elif event.keycode == KEY_X:
+			cursor_position.y -= 1
+			moved = true
+		elif event.keycode == KEY_C:
+			cursor_position.x += 1
+			cursor_position.y -= 1
+			moved = true
 
-		update_selected_positions()
-		update_clear_count()
-		renderer.update_board(board, cursor_position, [], next_lineup_row)
+		if moved:
+			cursor_position.x = wrapi(cursor_position.x, 0, BoardRules.COLUMNS)
+			cursor_position.y = wrapi(cursor_position.y, 0, BoardRules.ROWS)
 
-func _input(event: InputEvent) -> void:
-	if is_game_over or is_animating:
-		return
+			update_selected_positions()
+			update_clear_count()
+			renderer.update_board(board, cursor_position, [], next_lineup_row)
 
-	if event is InputEventMouseMotion:
+	# Mouse input
+	elif event is InputEventMouseMotion:
 		var cell := get_cell_from_mouse(get_global_mouse_position())
 
 		if is_valid_cell(cell):

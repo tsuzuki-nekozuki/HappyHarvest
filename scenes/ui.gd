@@ -20,10 +20,27 @@ extends CanvasLayer
 @onready var ranking_panel: Control = $GameOverPanel/RankingPanel
 @onready var name_input: LineEdit = $GameOverPanel/NameEntryPanel/NameInput
 @onready var ranking_list: VBoxContainer = $GameOverPanel/RankingPanel/RankingList
+@onready var menu_panel: Control = $MenuPanel
 
 signal restart_requested
+signal start_requested
 
 var board: Node
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	$MenuPanel/StartButton.pressed.connect(
+		func():
+			start_requested.emit()
+	)
+	restart_button.pressed.connect(_on_restart_button_pressed)
+	$GameOverPanel/NameEntryPanel/RegisterButton.pressed.connect(
+		_on_register_button_pressed
+	)
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
 
 func update_score_display(score: int, high_score: int) -> void:
 	score_label.text = "SCORE: %d" % score
@@ -73,21 +90,10 @@ func show_ranking() -> void:
 		]
 		ranking_list.add_child(label)
 
-
 func hide_game_over() -> void:
 	game_over_panel.visible = false
 	score_panel.visible = true
 	growth_panel.visible = true
-
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	restart_button.pressed.connect(_on_restart_button_pressed)
-	$GameOverPanel/NameEntryPanel/RegisterButton.pressed.connect(
-		_on_register_button_pressed
-	)
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
 
 func _on_restart_button_pressed() -> void:
 	restart_requested.emit()
@@ -100,3 +106,15 @@ func _on_register_button_pressed() -> void:
 
 	board.update_high_score(player_name)
 	show_ranking()
+
+func show_menu() -> void:
+	menu_panel.show()
+	game_over_panel.hide()
+	score_panel.hide()
+	growth_panel.hide()
+
+func show_game() -> void:
+	menu_panel.hide()
+	game_over_panel.hide()
+	score_panel.show()
+	growth_panel.show()
