@@ -56,22 +56,22 @@ If `n` fruits are harvested:
 Score = n × n
 ```
 
-### Stock and Lineup
+### Growth and Lineup
 
-Harvesting fruits increases the Stock value.
+Harvesting fruits increases the Growth value.
 
-For a harvest of `n` fruits, the Stock increment is:
+For a harvest of `n` fruits, the Growth increment is:
 
 ```text
-Stock increment = floor(2 × n / 3) + 1
+Growth increment = floor(2 × n / 3) + 1
 ```
 
-When Stock reaches 6 or more, a new row is added to the board.
+When Growth reaches 6 or more, a new row is added to the board.
 
 - All existing rows move up by one.
 - A new row of fruits appears at the bottom.
-- 6 Stock points are consumed.
-- Additional rows are added if Stock is still 6 or higher.
+- 6 Growth points are consumed.
+- Additional rows are added if Growth is still 6 or higher.
 
 ### Game Over
 
@@ -122,18 +122,18 @@ Game logic, rendering, and animation are separated to keep responsibilities clea
 - Mouse controls
 - Connected fruit detection and harvesting
 - Board compaction
-- Score and high score system
-- Stock and lineup system
+- TOP 10 ranking and player name entry
+- Growth and lineup system
 - Game over detection
-- Game UI
+- Game over screen and ranking UI
 - Fruit selection preview
 - Clear count display
 - Juice splash animation
 - Fruit falling and lineup animations
+- Game over visual effects
 
 ### Planned
 
-- Game over visual effects
 - Title screen and main menu
 - Sound effects and background music
 - Final visual polish and testing
