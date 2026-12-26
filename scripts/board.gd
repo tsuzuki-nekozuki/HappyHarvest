@@ -4,6 +4,10 @@ extends Node2D
 @onready var animation: BoardAnimation = $Animation
 @export var settings: GameSettings
 
+@onready var name_entry_panel: Control = $GameOverPanel/NameEntryPanel
+@onready var ranking_panel: Control = $GameOverPanel/RankingPanel
+@onready var name_input: LineEdit = $GameOverPanel/NameEntryPanel/NameInput
+
 signal score_changed(score: int, high_score: int)
 signal growth_changed(growth: int)
 signal game_over
@@ -27,7 +31,11 @@ var is_game_over := false
 
 # High score
 const SAVE_PATH := "user://highscore.cfg"
+const MAX_RANKING_SIZE := 10
+const DEFAULT_PLAYER_NAME := "Player"
 var high_score := 0
+var high_scores: Array[Dictionary] = []
+var last_player_name := DEFAULT_PLAYER_NAME
 
 # Animation
 var is_animating := false
@@ -75,7 +83,7 @@ func _on_animation_finished() -> void:
 		# The board is full.
 		is_game_over = true
 		renderer.set_game_over(is_game_over)
-		update_high_score()
+		# update_high_score(name_input.text)
 		game_over.emit()
 
 	# Finish the current action.
@@ -153,18 +161,6 @@ func clear_selected_fruit() -> void:
 	selected_positions.clear()
 	renderer.update_selected_positions(selected_positions)
 
-	#var cleared_count := rules.clear_connected(board, cursor_position, fruit_type)
-	#
-	#var animations := prepare_fall_animations()
-	#rules.compact_board(board)
-#
-	#add_score(cleared_count)
-#
-	#var growth_increment := rules.get_growth_increment(cleared_count)
-	#growth += growth_increment
-#
-	#is_animating = true
-	#animation.move_fruits(animations)
 	var cleared_count := cleared_positions.size()
 
 	pending_cleared_count = cleared_positions.size()
@@ -195,30 +191,80 @@ func load_high_score() -> void:
 	var config := ConfigFile.new()
 	var error := config.load(SAVE_PATH)
 
+	high_scores.clear()
+	last_player_name = config.get_value(
+		"game",
+		"last_player_name",
+		DEFAULT_PLAYER_NAME
+	)
+
 	if error == OK:
-		high_score = config.get_value("game", "high_score", 0)
-	else:
-		high_score = 0
+		if config.has_section_key("ranking", "scores"):
+			high_scores = config.get_value("ranking", "scores", [])
+		elif config.has_section_key("game", "high_score"):
+			var old_high_score: int = config.get_value(
+				"game",
+				"high_score",
+				0
+			)
+			if old_high_score > 0:
+				high_scores.append({
+					"name": DEFAULT_PLAYER_NAME,
+					"score": old_high_score
+				})
 
 func save_high_score() -> void:
 	var config := ConfigFile.new()
-	config.set_value("game", "high_score", high_score)
+
+	config.set_value("game", "last_player_name", last_player_name)
+	config.set_value("ranking", "scores", high_scores)
 
 	var error := config.save(SAVE_PATH)
 	if error != OK:
-		print("Failed to save high score: ", error)
+		print("Failed to save high scores: ", error)
 
-func update_high_score() -> void:
-	if score > high_score:
-		high_score = score
-		save_high_score()
-		score_changed.emit(score, high_score)
+func update_high_score(player_name: String) -> void:
+	high_scores.append({
+		"name": player_name,
+		"score": score
+	})
+
+	# Sort scores in descending order.
+	high_scores.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			return int(a["score"]) > int(b["score"])
+	)
+
+	# Keep only the top 10 scores.
+	if high_scores.size() > MAX_RANKING_SIZE:
+		high_scores.resize(MAX_RANKING_SIZE)
+
+	last_player_name = player_name
+	high_score = int(high_scores[0]["score"])
+
+	save_high_score()
+	score_changed.emit(score, high_score)
+
+func qualifies_for_ranking(new_score: int) -> bool:
+	if high_scores.size() < MAX_RANKING_SIZE:
+		return true
+
+	var lowest_score := int(high_scores.back()["score"])
+	return new_score > lowest_score
+
+func show_name_entry(last_player_name: String) -> void:
+	name_input.text = last_player_name
+	ranking_panel.visible = false
+	name_entry_panel.visible = true
+
+func show_ranking() -> void:
+	name_entry_panel.visible = false
+	ranking_panel.visible = true
 
 func reset_high_score() -> void:
-	high_score = 0
-	var config := ConfigFile.new()
-	config.set_value("game", "high_score", high_score)
-	config.save(SAVE_PATH)
+	high_scores.clear()
+	last_player_name = DEFAULT_PLAYER_NAME
+	save_high_score()
 
 func get_cell_from_mouse(mouse_position: Vector2) -> Vector2i:
 	var local_position := mouse_position - settings.board_origin
