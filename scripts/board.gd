@@ -83,7 +83,6 @@ func _on_animation_finished() -> void:
 		# The board is full.
 		is_game_over = true
 		renderer.set_game_over(is_game_over)
-		# update_high_score(name_input.text)
 		game_over.emit()
 
 	# Finish the current action.
@@ -212,6 +211,11 @@ func load_high_score() -> void:
 					"name": DEFAULT_PLAYER_NAME,
 					"score": old_high_score
 				})
+
+	if high_scores.is_empty():
+		high_score = 0
+	else:
+		high_score = int(high_scores[0]["score"])
 
 func save_high_score() -> void:
 	var config := ConfigFile.new()
