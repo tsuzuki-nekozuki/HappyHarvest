@@ -26,6 +26,7 @@ signal restart_requested
 signal start_requested
 signal menu_requested
 signal ranking_requested
+signal reset_ranking_requested
 
 var board: Node
 
@@ -53,6 +54,11 @@ func _ready() -> void:
 	$MenuPanel/RankingButton.pressed.connect(
 		func():
 			ranking_requested.emit()
+	)
+
+	$MenuPanel/ResetRankingButton.pressed.connect(
+		func():
+			reset_ranking_requested.emit()
 	)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

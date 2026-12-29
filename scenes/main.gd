@@ -21,6 +21,8 @@ func _ready() -> void:
 	ui.menu_requested.connect(_on_menu_requested)
 	ui.ranking_requested.connect(_on_ranking_requested)
 
+	ui.reset_ranking_requested.connect(_on_reset_ranking_requested)
+
 func _on_start_requested() -> void:
 	board.restart_game()
 	board.show()
@@ -40,4 +42,8 @@ func _on_menu_requested() -> void:
 
 func _on_ranking_requested() -> void:
 	ui.game_over_panel.hide()
+	ui.show_ranking()
+
+func _on_reset_ranking_requested() -> void:
+	board.reset_high_score()
 	ui.show_ranking()

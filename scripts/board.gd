@@ -267,6 +267,7 @@ func show_ranking() -> void:
 
 func reset_high_score() -> void:
 	high_scores.clear()
+	high_score = 0
 	last_player_name = DEFAULT_PLAYER_NAME
 	save_high_score()
 
