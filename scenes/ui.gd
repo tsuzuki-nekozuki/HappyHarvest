@@ -11,19 +11,21 @@ extends CanvasLayer
 	$GrowthPanel/Indicators/Indicator5,
 ]
 @onready var game_over_panel: Control = $GameOverPanel
-@onready var restart_button: Button = $GameOverPanel/RestartButton
 @onready var game_over_score_label: Label = $GameOverPanel/ScoreLabel
-@onready var game_over_high_score_label: Label = $GameOverPanel/HighScoreLabel
 @onready var score_panel: Control = $ScorePanel
 @onready var growth_panel: Control = $GrowthPanel
-@onready var name_entry_panel: Control = $GameOverPanel/NameEntryPanel
-@onready var ranking_panel: Control = $GameOverPanel/RankingPanel
-@onready var name_input: LineEdit = $GameOverPanel/NameEntryPanel/NameInput
-@onready var ranking_list: VBoxContainer = $GameOverPanel/RankingPanel/RankingList
+@onready var name_entry_panel: Control = $NameEntryPanel
+@onready var ranking_panel: Control = $RankingPanel
+@onready var name_input: LineEdit = $NameEntryPanel/NameInput
+@onready var ranking_list: VBoxContainer = $RankingPanel/RankingList
 @onready var menu_panel: Control = $MenuPanel
+@onready var start_button: Button = $RankingPanel/StartButton
+@onready var menu_button: Button = $RankingPanel/MenuButton
 
 signal restart_requested
 signal start_requested
+signal menu_requested
+signal ranking_requested
 
 var board: Node
 
@@ -33,9 +35,24 @@ func _ready() -> void:
 		func():
 			start_requested.emit()
 	)
-	restart_button.pressed.connect(_on_restart_button_pressed)
-	$GameOverPanel/NameEntryPanel/RegisterButton.pressed.connect(
+
+	start_button.pressed.connect(
+		func():
+			start_requested.emit()
+	)
+
+	menu_button.pressed.connect(
+		func():
+			menu_requested.emit()
+	)
+
+	$NameEntryPanel/RegisterButton.pressed.connect(
 		_on_register_button_pressed
+	)
+
+	$MenuPanel/RankingButton.pressed.connect(
+		func():
+			ranking_requested.emit()
 	)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -58,23 +75,30 @@ func update_growth_display(growth: int) -> void:
 
 		growth_indicators[i].add_theme_stylebox_override("panel", style)
 
-func show_game_over(score: int, high_score: int) -> void:
+func show_game_over(score: int) -> void:
 	game_over_score_label.text = "SCORE: %d" % score
-	game_over_high_score_label.text = "HIGH SCORE: %d" % high_score
 
-	score_panel.visible = false
-	growth_panel.visible = false
-
-	game_over_panel.visible = true
+	score_panel.hide()
+	growth_panel.hide()
+	menu_panel.hide()
+	name_entry_panel.hide()
+	ranking_panel.hide()
+	game_over_panel.show()
 
 func show_name_entry(last_player_name: String) -> void:
 	name_input.text = last_player_name
-	ranking_panel.visible = false
-	name_entry_panel.visible = true
+
+	menu_panel.hide()
+	game_over_panel.hide()
+	ranking_panel.hide()
+	name_entry_panel.show()
 
 func show_ranking() -> void:
-	name_entry_panel.visible = false
-	ranking_panel.visible = true
+	menu_panel.hide()
+	game_over_panel.hide()
+	name_entry_panel.hide()
+
+	ranking_panel.show()
 
 	for child in ranking_list.get_children():
 		child.queue_free()
@@ -110,11 +134,16 @@ func _on_register_button_pressed() -> void:
 func show_menu() -> void:
 	menu_panel.show()
 	game_over_panel.hide()
+	name_entry_panel.hide()
+	ranking_panel.hide()
 	score_panel.hide()
 	growth_panel.hide()
+
 
 func show_game() -> void:
 	menu_panel.hide()
 	game_over_panel.hide()
+	name_entry_panel.hide()
+	ranking_panel.hide()
 	score_panel.show()
 	growth_panel.show()

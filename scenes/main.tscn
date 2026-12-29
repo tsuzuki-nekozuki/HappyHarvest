@@ -68,6 +68,30 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dgi5k"]
+bg_color = Color(0.19215687, 0.32941177, 0.23921569, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.9019608, 0.6392157, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j8jky"]
+bg_color = Color(0.19215687, 0.32941177, 0.23921569, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.9019608, 0.6392157, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kmb1v"]
+bg_color = Color(0.19215687, 0.32941177, 0.23921569, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.9019608, 0.6392157, 1)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yq6so"]
 bg_color = Color(0.19215687, 0.32941177, 0.23921569, 1)
 border_width_left = 3
@@ -106,37 +130,13 @@ border_width_right = 3
 border_width_bottom = 3
 border_color = Color(1, 0.9019608, 0.6392157, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jscy8"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fuf3a"]
 bg_color = Color(0.19215687, 0.32941177, 0.23921569, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.9607843, 0.78431374, 0.35686275, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dgi5k"]
-bg_color = Color(0.19215687, 0.32941177, 0.23921569, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.9019608, 0.6392157, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j8jky"]
-bg_color = Color(0.19215687, 0.32941177, 0.23921569, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.9019608, 0.6392157, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kmb1v"]
-bg_color = Color(0.19215687, 0.32941177, 0.23921569, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.9019608, 0.6392157, 1)
 
 [node name="Main" type="Node2D" unique_id=1733383246]
 script = ExtResource("1_sugp2")
@@ -277,118 +277,8 @@ theme_override_fonts/font = ExtResource("5_yc10j")
 theme_override_font_sizes/font_size = 28
 text = "SCORE: "
 
-[node name="HighScoreLabel" type="Label" parent="UI/GameOverPanel" unique_id=418321598]
-layout_mode = 0
-offset_left = 160.0
-offset_top = 390.0
-offset_right = 560.0
-offset_bottom = 438.0
-theme_override_colors/font_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_fonts/font = ExtResource("5_yc10j")
-theme_override_font_sizes/font_size = 24
-text = "HIGH SCORE: "
-
-[node name="NameEntryPanel" type="Panel" parent="UI/GameOverPanel" unique_id=1990191383]
-layout_mode = 0
-offset_left = 100.0
-offset_top = 510.0
-offset_right = 620.0
-offset_bottom = 652.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_yq6so")
-
-[node name="NameLabel" type="Label" parent="UI/GameOverPanel/NameEntryPanel" unique_id=332390555]
-layout_mode = 0
-offset_right = 520.0
-offset_bottom = 36.0
-theme_override_colors/font_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_fonts/font = ExtResource("5_yc10j")
-theme_override_font_sizes/font_size = 22
-text = "INPUT YOUR NAME"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="NameInput" type="LineEdit" parent="UI/GameOverPanel/NameEntryPanel" unique_id=1138310783]
-layout_mode = 0
-offset_left = 60.0
-offset_top = 45.0
-offset_right = 460.0
-offset_bottom = 93.0
-theme_override_colors/font_color = Color(0.19215687, 0.32941177, 0.23921569, 1)
-theme_override_fonts/font = ExtResource("5_yc10j")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_2f3dj")
-theme_override_styles/focus = SubResource("StyleBoxFlat_fv21b")
-
-[node name="RegisterButton" type="Button" parent="UI/GameOverPanel/NameEntryPanel" unique_id=360755222]
-layout_mode = 0
-offset_left = 195.0
-offset_top = 151.0
-offset_right = 325.0
-offset_bottom = 197.0
-theme_override_colors/font_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_colors/font_focus_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_colors/font_hover_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_fonts/font = ExtResource("5_yc10j")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_tel4y")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_qkpxi")
-theme_override_styles/hover = SubResource("StyleBoxFlat_5q0nq")
-text = "REGISTER"
-
-[node name="RankingPanel" type="Panel" parent="UI/GameOverPanel" unique_id=1010196401]
-layout_mode = 0
-offset_left = 100.0
-offset_top = 450.0
-offset_right = 620.0
-offset_bottom = 810.0
-
-[node name="RankingBackground" type="Panel" parent="UI/GameOverPanel/RankingPanel" unique_id=444497398]
-layout_mode = 0
-offset_right = 520.0
-offset_bottom = 360.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_jscy8")
-
-[node name="RankingTitle" type="Label" parent="UI/GameOverPanel/RankingPanel/RankingBackground" unique_id=31628298]
-layout_mode = 0
-offset_left = 30.0
-offset_right = 490.0
-offset_bottom = 38.0
-theme_override_colors/font_color = Color(0.9607843, 0.78431374, 0.35686275, 1)
-theme_override_fonts/font = ExtResource("5_yc10j")
-theme_override_font_sizes/font_size = 30
-text = "RANKING"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="RankingList" type="VBoxContainer" parent="UI/GameOverPanel/RankingPanel" unique_id=1832541980]
-layout_mode = 0
-offset_left = 30.0
-offset_top = 55.0
-offset_right = 490.0
-offset_bottom = 345.0
-theme_override_constants/separation = 8
-
-[node name="RestartButton" type="Button" parent="UI/GameOverPanel" unique_id=238142428]
-layout_mode = 0
-offset_left = 250.0
-offset_top = 850.0
-offset_right = 470.0
-offset_bottom = 914.0
-theme_override_colors/font_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_colors/font_focus_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_colors/font_hover_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 0.9019608, 0.6392157, 1)
-theme_override_fonts/font = ExtResource("5_yc10j")
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_dgi5k")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_j8jky")
-theme_override_styles/hover = SubResource("StyleBoxFlat_kmb1v")
-text = "RESTART"
-
 [node name="MenuPanel" type="Control" parent="UI" unique_id=2090972044]
+visible = false
 layout_mode = 3
 anchors_preset = 0
 offset_right = 720.0
@@ -477,6 +367,119 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_dgi5k")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_j8jky")
 theme_override_styles/hover = SubResource("StyleBoxFlat_kmb1v")
 text = "RESET"
+
+[node name="NameEntryPanel" type="Panel" parent="UI" unique_id=1990191383]
+visible = false
+offset_left = 100.0
+offset_top = 510.0
+offset_right = 620.0
+offset_bottom = 652.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_yq6so")
+
+[node name="NameLabel" type="Label" parent="UI/NameEntryPanel" unique_id=332390555]
+layout_mode = 0
+offset_right = 520.0
+offset_bottom = 36.0
+theme_override_colors/font_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_fonts/font = ExtResource("5_yc10j")
+theme_override_font_sizes/font_size = 22
+text = "INPUT YOUR NAME"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NameInput" type="LineEdit" parent="UI/NameEntryPanel" unique_id=1138310783]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 45.0
+offset_right = 460.0
+offset_bottom = 93.0
+theme_override_colors/font_color = Color(0.19215687, 0.32941177, 0.23921569, 1)
+theme_override_fonts/font = ExtResource("5_yc10j")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_2f3dj")
+theme_override_styles/focus = SubResource("StyleBoxFlat_fv21b")
+
+[node name="RegisterButton" type="Button" parent="UI/NameEntryPanel" unique_id=360755222]
+layout_mode = 0
+offset_left = 195.0
+offset_top = 151.0
+offset_right = 325.0
+offset_bottom = 197.0
+theme_override_colors/font_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_focus_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_fonts/font = ExtResource("5_yc10j")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_tel4y")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_qkpxi")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5q0nq")
+text = "REGISTER"
+
+[node name="RankingPanel" type="Panel" parent="UI" unique_id=1010196401]
+offset_left = 100.0
+offset_top = 410.0
+offset_right = 620.0
+offset_bottom = 770.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_fuf3a")
+
+[node name="RankingTitle" type="Label" parent="UI/RankingPanel" unique_id=31628298]
+layout_mode = 0
+offset_left = 30.0
+offset_right = 490.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.9607843, 0.78431374, 0.35686275, 1)
+theme_override_fonts/font = ExtResource("5_yc10j")
+theme_override_font_sizes/font_size = 30
+text = "RANKING"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RankingList" type="VBoxContainer" parent="UI/RankingPanel" unique_id=1832541980]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 55.0
+offset_right = 490.0
+offset_bottom = 345.0
+theme_override_constants/separation = 8
+
+[node name="StartButton" type="Button" parent="UI/RankingPanel" unique_id=238142428]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 400.0
+offset_right = 250.0
+offset_bottom = 464.0
+theme_override_colors/font_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_focus_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_fonts/font = ExtResource("5_yc10j")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_dgi5k")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_j8jky")
+theme_override_styles/hover = SubResource("StyleBoxFlat_kmb1v")
+text = "START"
+
+[node name="MenuButton" type="Button" parent="UI/RankingPanel" unique_id=252437427]
+layout_mode = 0
+offset_left = 280.0
+offset_top = 400.0
+offset_right = 500.0
+offset_bottom = 464.0
+theme_override_colors/font_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_focus_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.9019608, 0.6392157, 1)
+theme_override_fonts/font = ExtResource("5_yc10j")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_dgi5k")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_j8jky")
+theme_override_styles/hover = SubResource("StyleBoxFlat_kmb1v")
+text = "MENU
+"
 
 [node name="Background" type="Sprite2D" parent="." unique_id=632599718]
 z_index = -1
