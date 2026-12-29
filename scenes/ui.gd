@@ -27,8 +27,10 @@ signal start_requested
 signal menu_requested
 signal ranking_requested
 signal reset_ranking_requested
+signal player_name_requested
 
 var board: Node
+var is_score_registration := false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -45,6 +47,11 @@ func _ready() -> void:
 	menu_button.pressed.connect(
 		func():
 			menu_requested.emit()
+	)
+
+	$MenuPanel/PlayerNameButton.pressed.connect(
+		func():
+			player_name_requested.emit()
 	)
 
 	$NameEntryPanel/RegisterButton.pressed.connect(
@@ -91,8 +98,12 @@ func show_game_over(score: int) -> void:
 	ranking_panel.hide()
 	game_over_panel.show()
 
-func show_name_entry(last_player_name: String) -> void:
+func show_name_entry(
+		last_player_name: String,
+		register_score: bool = false
+	) -> void:
 	name_input.text = last_player_name
+	is_score_registration = register_score
 
 	menu_panel.hide()
 	game_over_panel.hide()
@@ -134,7 +145,11 @@ func _on_register_button_pressed() -> void:
 	if player_name.is_empty():
 		player_name = board.last_player_name
 
-	board.update_high_score(player_name)
+	if is_score_registration:
+		board.update_high_score(player_name)
+	else:
+		board.update_player_name(player_name)
+
 	show_ranking()
 
 func show_menu() -> void:

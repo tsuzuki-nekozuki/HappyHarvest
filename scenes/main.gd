@@ -20,8 +20,8 @@ func _ready() -> void:
 
 	ui.menu_requested.connect(_on_menu_requested)
 	ui.ranking_requested.connect(_on_ranking_requested)
-
 	ui.reset_ranking_requested.connect(_on_reset_ranking_requested)
+	ui.player_name_requested.connect(_on_player_name_requested)
 
 func _on_start_requested() -> void:
 	board.restart_game()
@@ -32,7 +32,7 @@ func _on_game_over() -> void:
 	ui.show_game_over(board.score)
 
 	if board.qualifies_for_ranking(board.score):
-		ui.show_name_entry(board.last_player_name)
+		ui.show_name_entry(board.last_player_name, true)
 	else:
 		ui.show_ranking()
 
@@ -47,3 +47,6 @@ func _on_ranking_requested() -> void:
 func _on_reset_ranking_requested() -> void:
 	board.reset_high_score()
 	ui.show_ranking()
+
+func _on_player_name_requested() -> void:
+	ui.show_name_entry(board.last_player_name)

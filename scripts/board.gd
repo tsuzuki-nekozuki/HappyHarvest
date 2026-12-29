@@ -256,8 +256,12 @@ func qualifies_for_ranking(new_score: int) -> bool:
 	var lowest_score := int(high_scores.back()["score"])
 	return new_score > lowest_score
 
-func show_name_entry(last_player_name: String) -> void:
-	name_input.text = last_player_name
+func update_player_name(player_name: String) -> void:
+	last_player_name = player_name
+	save_high_score()
+
+func show_name_entry(player_name: String) -> void:
+	name_input.text = player_name
 	ranking_panel.visible = false
 	name_entry_panel.visible = true
 
