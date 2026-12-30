@@ -112,9 +112,7 @@ func show_name_entry(
 
 func show_ranking() -> void:
 	menu_panel.hide()
-	game_over_panel.hide()
 	name_entry_panel.hide()
-
 	ranking_panel.show()
 
 	for child in ranking_list.get_children():
@@ -150,6 +148,8 @@ func _on_register_button_pressed() -> void:
 	else:
 		board.update_player_name(player_name)
 
+	if is_score_registration:
+		game_over_panel.show()
 	show_ranking()
 
 func show_menu() -> void:

@@ -34,6 +34,7 @@ func _on_game_over() -> void:
 	if board.qualifies_for_ranking(board.score):
 		ui.show_name_entry(board.last_player_name, true)
 	else:
+		ui.game_over_panel.show()
 		ui.show_ranking()
 
 func _on_menu_requested() -> void:
