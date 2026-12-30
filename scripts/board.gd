@@ -89,6 +89,9 @@ func _on_animation_finished() -> void:
 	# Finish the current action.
 	is_animating = false
 
+	renderer.update_clear_count_alpha(1.0)
+	update_selected_positions()
+	update_clear_count()
 	renderer.update_board(board, cursor_position, [], next_lineup_row)
 	growth_changed.emit(growth)
 
@@ -501,4 +504,3 @@ func _on_juice_animation_finished() -> void:
 	
 	renderer.update_hidden_positions([])
 	animation.move_fruits(animations)
-	renderer.update_clear_count_alpha(1.0)
