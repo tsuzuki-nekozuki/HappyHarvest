@@ -4,6 +4,20 @@ A casual 2D fruit-harvesting puzzle game built with Godot 4.
 
 Harvest connected fruits, earn points, and keep the board from overflowing!
 
+## Screenshots
+
+### Main Menu
+
+![Main Menu](assets/screenshots/menu.png)
+
+### Gameplay
+
+![Gameplay](assets/screenshots/gameplay.png)
+
+### Game Over and Ranking
+
+![Game Over and Ranking](assets/screenshots/ranking.png)
+
 ## Game Overview
 
 - **Title:** HappyHarvest
@@ -79,6 +93,19 @@ When a new row is added, the game ends if the top row is not empty.
 
 The objective is to keep harvesting fruits and prevent the board from overflowing.
 
+## Menu and Ranking
+
+The main menu provides the following options:
+
+- **Start:** Start a new game.
+- **Player Name:** Set the name used for ranking records.
+- **Ranking:** View the TOP 10 high scores.
+- **Reset Ranking:** Clear all ranking records.
+
+When a game ends, players can register their name if their score qualifies for the TOP 10 ranking.
+
+The game-over screen displays the final score and ranking information.
+
 ## Development
 
 ### Project Structure
@@ -91,15 +118,16 @@ HappyHarvest/
 │   ├── effects/
 │   ├── fruits/
 │   ├── fonts/
+│   ├── title/
 │   └── ui/
 ├── resources/
 ├── scenes/
 └── scripts/
-    ├── board.gd
-    ├── board_animation.gd
-    ├── board_renderer.gd
-    ├── board_rules.gd
-    └── game_config.gd
+	├── board.gd
+	├── board_animation.gd
+	├── board_renderer.gd
+	├── board_rules.gd
+	└── game_config.gd
 ```
 
 ### Architecture
@@ -118,23 +146,26 @@ Game logic, rendering, and animation are separated to keep responsibilities clea
 
 ### Implemented
 
+- Main menu and navigation
+- Player name registration
+- TOP 10 ranking system
+- Ranking reset
 - 8-direction keyboard controls
 - Mouse controls
 - Connected fruit detection and harvesting
 - Board compaction
-- TOP 10 ranking and player name entry
 - Growth and lineup system
 - Game over detection
-- Game over screen and ranking UI
+- Game-over screen and ranking UI
 - Fruit selection preview
-- Clear count display
+- Clear count display and fade-out animation
 - Juice splash animation
 - Fruit falling and lineup animations
-- Game over visual effects
+- Game-over visual effects
+- High score persistence
 
 ### Planned
 
-- Title screen and main menu
 - Sound effects and background music
 - Final visual polish and testing
 
