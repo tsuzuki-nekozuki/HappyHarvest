@@ -53,6 +53,7 @@ func _ready() -> void:
 	animation.animation_finished.connect(_on_animation_finished)
 	animation.juice_frame_updated.connect(_on_juice_frame_updated)
 	animation.juice_animation_finished.connect(_on_juice_animation_finished)
+	animation.clear_count_alpha_updated.connect(renderer.update_clear_count_alpha)
 
 func _on_animation_frame_updated(animated_fruits: Array[Dictionary]) -> void:
 	var preview_row := next_lineup_row
@@ -500,3 +501,4 @@ func _on_juice_animation_finished() -> void:
 	
 	renderer.update_hidden_positions([])
 	animation.move_fruits(animations)
+	renderer.update_clear_count_alpha(1.0)

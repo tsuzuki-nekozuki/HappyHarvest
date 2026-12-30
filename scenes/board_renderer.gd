@@ -17,6 +17,7 @@ var hidden_positions: Array[Vector2i] = []
 var grayscale_fruit_textures: Array[Texture2D] = []
 var grayscale_selected_textures: Array[Texture2D] = []
 var is_game_over := false
+var clear_count_alpha := 1.0
 
 func update_board(
 		new_board: Array,
@@ -201,6 +202,12 @@ func draw_clear_count(count: int, position: Vector2) -> void:
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 	var draw_position := position - text_size / 2.0
 
+	var outline_color := settings.count_outline_color
+	outline_color.a *= clear_count_alpha
+
+	var font_color := settings.count_font_color
+	font_color.a *= clear_count_alpha
+
 	draw_string_outline(
 		font,
 		draw_position,
@@ -209,7 +216,7 @@ func draw_clear_count(count: int, position: Vector2) -> void:
 		-1,
 		font_size,
 		settings.count_outline_size,
-		settings.count_outline_color
+		outline_color
 	)
 
 	draw_string(
@@ -219,11 +226,15 @@ func draw_clear_count(count: int, position: Vector2) -> void:
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
 		font_size,
-		settings.count_font_color
+		font_color
 	)
 
 func update_clear_count(new_count: int) -> void:
 	clear_count = new_count
+	queue_redraw()
+
+func update_clear_count_alpha(alpha: float) -> void:
+	clear_count_alpha = clampf(alpha, 0.0, 1.0)
 	queue_redraw()
 
 func update_juice_particles(particles: Array[Dictionary]) -> void:

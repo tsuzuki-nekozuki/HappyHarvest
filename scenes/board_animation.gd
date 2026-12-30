@@ -6,6 +6,7 @@ signal frame_updated(animated_fruits: Array[Dictionary])
 signal animation_finished
 signal juice_frame_updated(particles: Array[Dictionary])
 signal juice_animation_finished
+signal clear_count_alpha_updated(alpha: float)
 
 var fall_animations: Array[Dictionary] = []
 var fall_progress := 0.0
@@ -60,7 +61,7 @@ func _on_fall_animation_finished() -> void:
 	fall_animations.clear()
 	fall_progress = 0.0
 
-	frame_updated.emit([])
+	frame_updated.emit([] as Array[Dictionary])
 	animation_finished.emit()
 
 func create_juice_particles(
@@ -127,10 +128,11 @@ func set_juice_progress(progress: float) -> void:
 		})
 
 	juice_frame_updated.emit(current_particles)
+	clear_count_alpha_updated.emit(1.0 - juice_progress)
 
 func _on_juice_animation_finished() -> void:
 	juice_particles.clear()
 	juice_progress = 0.0
 
-	juice_frame_updated.emit([])
+	juice_frame_updated.emit([] as Array[Dictionary])
 	juice_animation_finished.emit()
