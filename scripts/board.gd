@@ -4,9 +4,9 @@ extends Node2D
 @onready var animation: BoardAnimation = $Animation
 @export var settings: GameSettings
 
-@onready var name_entry_panel: Control = $GameOverPanel/NameEntryPanel
-@onready var ranking_panel: Control = $GameOverPanel/RankingPanel
-@onready var name_input: LineEdit = $GameOverPanel/NameEntryPanel/NameInput
+@onready var name_entry_panel: Control = $"../UI/NameEntryPanel"
+@onready var ranking_panel: Control = $"../UI/RankingPanel"
+@onready var name_input: LineEdit = $"../UI/NameEntryPanel/NameInput"
 
 signal score_changed(score: int, high_score: int)
 signal growth_changed(growth: int)
@@ -150,12 +150,12 @@ func clear_selected_fruit() -> void:
 	)
 	var fruit_positions: Array[Vector2] = []
 	for cell in cleared_positions:
-		var position := Vector2(
+		var draw_position := Vector2(
 			settings.board_origin.x + (cell.x + 0.5) * settings.cell_size,
 			settings.board_origin.y
 				+ (BoardRules.ROWS - 1 - cell.y + 0.5) * settings.cell_size
 		)
-		fruit_positions.append(position)
+		fruit_positions.append(draw_position)
 
 	var particles := animation.create_juice_particles(
 		fruit_positions,
@@ -163,8 +163,6 @@ func clear_selected_fruit() -> void:
 	)
 	selected_positions.clear()
 	renderer.update_selected_positions(selected_positions)
-
-	var cleared_count := cleared_positions.size()
 
 	pending_cleared_count = cleared_positions.size()
 	pending_fruit_type = fruit_type
@@ -289,12 +287,12 @@ func get_cell_from_mouse(mouse_position: Vector2) -> Vector2i:
 
 	return Vector2i(x, y)
 
-func is_valid_cell(position: Vector2i) -> bool:
+func is_valid_cell(selected_position: Vector2i) -> bool:
 	return (
-		position.x >= 0
-		and position.x < BoardRules.COLUMNS
-		and position.y >= 0
-		and position.y < BoardRules.ROWS
+		selected_position.x >= 0
+		and selected_position.x < BoardRules.COLUMNS
+		and selected_position.y >= 0
+		and selected_position.y < BoardRules.ROWS
 	)
 
 func _unhandled_input(event: InputEvent) -> void:

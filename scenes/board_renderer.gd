@@ -40,13 +40,13 @@ func _draw() -> void:
 			var screen_x = settings.board_origin.x + x * settings.cell_size
 			var screen_y = settings.board_origin.y + (BoardRules.ROWS - 1 - y) * settings.cell_size
 
-			var position = Vector2(screen_x, screen_y)
+			var draw_position = Vector2(screen_x, screen_y)
 			var size = Vector2(settings.cell_size, settings.cell_size)
 
 			# Fill background
-			draw_rect(Rect2(position, size), settings.background_color)
+			draw_rect(Rect2(draw_position, size), settings.background_color)
 			# Draw boundaries
-			draw_rect(Rect2(position, size), settings.border_color, false, 2.0)
+			draw_rect(Rect2(draw_position, size), settings.border_color, false, 2.0)
 
 	# Draw fruits.
 	if animated_fruits.is_empty():
@@ -161,7 +161,7 @@ func draw_fruit(
 		is_selected: bool = false
 	) -> void:
 	var size := Vector2(settings.cell_size, settings.cell_size)
-	var position := center - size / 2.0
+	var draw_position := center - size / 2.0
 	if 1:
 		var texture: Texture2D
 
@@ -177,7 +177,7 @@ func draw_fruit(
 
 		draw_texture_rect(
 			texture,
-			Rect2(position, size),
+			Rect2(draw_position, size),
 			false
 		)
 	else:
@@ -191,7 +191,10 @@ func update_selected_positions(new_positions: Array[Vector2i]) -> void:
 	selected_positions = new_positions
 	queue_redraw()
 
-func draw_clear_count(count: int, position: Vector2) -> void:
+func draw_clear_count(
+	count: int,
+	selected_position: Vector2
+	) -> void:
 	if count <= 0:
 		return
 
@@ -200,7 +203,7 @@ func draw_clear_count(count: int, position: Vector2) -> void:
 	var font_size := settings.count_font_size
 
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-	var draw_position := position - text_size / 2.0
+	var draw_position := selected_position - text_size / 2.0
 
 	var outline_color := settings.count_outline_color
 	outline_color.a *= clear_count_alpha
